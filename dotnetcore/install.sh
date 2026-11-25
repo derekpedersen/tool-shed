@@ -1,44 +1,68 @@
 #!/usr/bin/env bash
+
+# ============================================================
+# dotnetcore installer
+# ============================================================
+#
+# Purpose:
+#   Install dotnetcore independently of bundle and central controller scripts.
+#
+# Notes:
+#   Uses repository-local state and platform primitives. Dry-run mode
+#   performs no package installation or state changes.
+# ============================================================
+
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-}")" && pwd)"
-source "$SCRIPT_DIR/../.tools/module-runtime.sh"
 
-install_dotnetcore_powershell_tool_if_missing() {
-	local os_name
-	os_name="$(uname -s)"
+# Bootstrap this module when it is downloaded without its checkout files.
+if [[ ! -f "$SCRIPT_DIR/../.modules/platform.sh" && "${TOOL_SHED_BOOTSTRAPPED:-0}" != "1" ]]; then
+  command -v curl >/dev/null 2>&1 || { echo "curl is required to bootstrap dotnetcore/install.sh" >&2; exit 1; }
+  repo="${TOOL_SHED_REPO:-derekpedersen/tool-shed}"
+  ref="${TOOL_SHED_REF:-main}"
+  tmpdir="$(mktemp -d)"
+  archive="$tmpdir/tool-shed.tar.gz"
+  curl -fsSL "https://codeload.github.com/$repo/tar.gz/refs/heads/$ref" -o "$archive" || { rm -rf "$tmpdir"; exit 1; }
+  tar -xzf "$archive" -C "$tmpdir" || { rm -rf "$tmpdir"; exit 1; }
+  extracted="$(find "$tmpdir" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+  if [[ -z "$extracted" || ! -f "$extracted/dotnetcore/install.sh" ]]; then
+    rm -rf "$tmpdir"
+    echo "Standalone bootstrap failed: dotnetcore/install.sh was not found." >&2
+    exit 1
+  fi
+  TOOL_SHED_BOOTSTRAPPED=1 TOOL_SHED_REF="$ref" TOOL_SHED_REPO="$repo" bash "$extracted/dotnetcore/install.sh" "$@"
+  rc=$?
+  rm -rf "$tmpdir"
+  exit "$rc"
+fi
+source "$SCRIPT_DIR/../.modules/platform.sh"
 
-	case "$os_name" in
-		Darwin|Linux)
-			;;
-		*)
-			return 0
-			;;
-	esac
+DRY_RUN=false
+VERBOSE=false
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run|-n) DRY_RUN=true ;;
+    --verbose|-v) VERBOSE=true ;;
+    --help|-h)
+      echo "Usage: bash dotnetcore/install.sh [--dry-run] [--verbose]"
+      exit 0
+      ;;
+  esac
+done
 
-	if [[ "${DRY_RUN:-false}" == true ]]; then
-		echo "DRY RUN: would install PowerShell via dotnet global tool if missing."
-		return 0
-	fi
+if [[ "$DRY_RUN" == true ]]; then
+  echo "DRY RUN: would install dotnetcore"
+else
+  if [[ "$MODULE_PLATFORM" == mac ]]; then
+    install_mac dotnetcore
+  elif [[ "$MODULE_PLATFORM" == linux ]]; then
+    install_linux dotnetcore
+  else
+    install_windows dotnetcore
+  fi
+fi
 
-	export PATH="$PATH:$HOME/.dotnet/tools"
-
-	if ! command -v dotnet >/dev/null 2>&1; then
-		echo "dotnet CLI not available; skipping PowerShell .NET tool install."
-		return 0
-	fi
-
-	if command -v pwsh >/dev/null 2>&1; then
-		return 0
-	fi
-
-	if dotnet tool list --global 2>/dev/null | awk 'NR > 2 {print tolower($1)}' | grep -qx "powershell"; then
-		return 0
-	fi
-
-	echo "Installing PowerShell via dotnet global tool..."
-	dotnet tool install --global PowerShell
-}
-
-module_install "dotnetcore"
-install_dotnetcore_powershell_tool_if_missing
+if [[ "$DRY_RUN" != true ]] && catalog_tool_present dotnetcore; then
+  tool_state_record dotnetcore || true
+fi

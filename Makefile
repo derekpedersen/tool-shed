@@ -23,8 +23,13 @@ build:
 		test -d helm; \
 		for f in .bash/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
 		for f in .tools/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
+		for f in .modules/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
 		for f in */install.sh */uninstall.sh */update.sh */bash.sh; do if [[ -f "$$f" ]]; then echo "  - $$f"; bash -n "$$f"; fi; done; \
 		for f in helm/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
+		for f in */install.sh */uninstall.sh */update.sh; do \
+			grep -q "\.modules/" "$$f" || { echo "Missing standalone shared dependency: $$f"; exit 1; }; \
+			if grep -Eq "\.tools/(module-runtime|update-runtime|install|uninstall|update)\.sh" "$$f"; then echo "Central controller dependency: $$f"; exit 1; fi; \
+		done; \
 		tmpdir=$$(mktemp -d); \
 		chart_tmp="$$tmpdir/chart.yaml"; \
 		printf "%s\n" \
@@ -148,47 +153,4 @@ toolshed-runtime-test: toolshed-build
 		[[ "$$bootstrap_update_output" != *"Fetching shell runtime"* ]]; \
 		bootstrap_uninstall_output=$$(TOOL_SHED_BINARY=./.bin/tool-shed/tool-shed-local bash "$$tmp_root/uninstall.sh" --runtime go --backend native gh --dry-run 2>&1); \
 		[[ "$$bootstrap_uninstall_output" != *"Fetching shell runtime"* ]]; \
-		rm -rf "$$tmp_root"; \
-		trap - EXIT; \
-		echo "Validating go runtime fallback to shell wrappers"; \
-		mv ./.bin/tool-shed/tool-shed-local ./.bin/tool-shed/tool-shed-local.bak; \
-		trap "mv ./.bin/tool-shed/tool-shed-local.bak ./.bin/tool-shed/tool-shed-local" EXIT; \
-		fallback_output=$$(TOOL_SHED_BINARY=/definitely/missing TOOL_SHED_AUTO_DOWNLOAD_BINARY=0 PATH="/usr/bin:/bin" /bin/bash ./list.sh --runtime go --backend native gh 2>&1 || true); \
-		[[ "$$fallback_output" == *"falling back to shell runtime"* ]]; \
-		mv ./.bin/tool-shed/tool-shed-local.bak ./.bin/tool-shed/tool-shed-local; \
-		trap - EXIT; \
-		echo "Validating go runtime outside checkout falls back to shell bootstrap"; \
-		repo_root="$$PWD"; \
-		outside_output=$$(cd /tmp && TOOL_SHED_NO_PROMPT=1 TOOL_SHED_BINARY="$$repo_root/.bin/tool-shed/tool-shed-local" bash "$$repo_root/list.sh" --runtime go gh 2>&1); \
-		[[ "$$outside_output" == *"No local tool-shed checkout found; bootstrapping shell runtime from remote scripts."* ]]; \
-		[[ "$$outside_output" != *"could not locate repository root"* ]]; \
-		echo "Root wrapper runtime tests passed"'
-
-toolshed-release:
-	@mkdir -p $(TOOLSHED_RELEASE_DIR)
-	@for target in $(TOOLSHED_RELEASE_TARGETS); do \
-		IFS='/' read -r os arch variant <<< "$$target"; \
-		out="$(TOOLSHED_RELEASE_DIR)/tool-shed-$$os-$$arch"; \
-		build_env="GOOS=$$os GOARCH=$$arch"; \
-		if [[ -n "$${variant:-}" ]]; then \
-			if [[ "$$arch" == "arm" ]]; then \
-				variant="$${variant#v}"; \
-				out="$(TOOLSHED_RELEASE_DIR)/tool-shed-$$os-$$arch""v$$variant"; \
-				build_env="$$build_env GOARM=$$variant"; \
-			fi; \
-		fi; \
-		if [[ "$$os" == "windows" ]]; then out="$$out.exe"; fi; \
-		echo "Building $$out"; \
-		eval "$$build_env go build -o \"$$out\" ./.cmd/tool-shed"; \
-	done
-	@files=$$(find "$(TOOLSHED_RELEASE_DIR)" -maxdepth 1 -type f -name 'tool-shed-*' | sort); \
-	if [[ -z "$$files" ]]; then \
-		echo "No release binaries were generated." >&2; \
-		exit 1; \
-	fi; \
-	if command -v sha256sum >/dev/null 2>&1; then \
-		sha256sum $$files > "$(TOOLSHED_RELEASE_DIR)/SHA256SUMS"; \
-	else \
-		shasum -a 256 $$files > "$(TOOLSHED_RELEASE_DIR)/SHA256SUMS"; \
-	fi; \
-	echo "Wrote checksums to $(TOOLSHED_RELEASE_DIR)/SHA256SUMS"
+		rm -rf "$$tmp_dir

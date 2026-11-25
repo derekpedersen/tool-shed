@@ -150,4 +150,16 @@ Repo-root packages are modular. Each tool directory owns install/update/uninstal
 | [wget](wget) | Non-interactive download utility. |
 | [yq](yq) | YAML query and transform processor. |
 
+### Standalone module wrappers
+
+Tool module directories also own their install, uninstall, and update entrypoints. They run from a checkout or can bootstrap the required `.modules/*` runtime files when piped to Bash:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/git/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/git/uninstall.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/git/update.sh | bash -s -- --dry-run
+```
+
+Piped module wrappers download a temporary repository archive and rerun the matching standalone module. No real install or update actions are performed with `--dry-run`.
+
 
