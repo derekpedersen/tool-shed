@@ -1,22 +1,7 @@
 #!/usr/bin/env bash
-
-# ============================================================
-# aws uninstaller
-# ============================================================
-#
-# Purpose:
-#   Uninstall aws independently of bundle and central controller scripts.
-#
-# Notes:
-#   Dry-run mode performs no removal. The state record is removed only
-#   when the tool is no longer present.
-# ============================================================
-
 set -euo pipefail
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-}")" && pwd)"
-
-# Bootstrap this module when it is downloaded without its checkout files.
+# Stand-alone bootstrap
 if [[ ! -f "$SCRIPT_DIR/../.modules/platform.sh" && "${TOOL_SHED_BOOTSTRAPPED:-0}" != "1" ]]; then
   command -v curl >/dev/null 2>&1 || { echo "curl is required to bootstrap aws/uninstall.sh" >&2; exit 1; }
   repo="${TOOL_SHED_REPO:-derekpedersen/tool-shed}"
@@ -37,44 +22,20 @@ if [[ ! -f "$SCRIPT_DIR/../.modules/platform.sh" && "${TOOL_SHED_BOOTSTRAPPED:-0
   exit "$rc"
 fi
 source "$SCRIPT_DIR/../.modules/platform.sh"
+DRY_RUN="${DRY_RUN:-false}"
+for arg in "$@"; do case "$arg" in --dry-run|-n) DRY_RUN=true ;; --help|-h) echo "Usage: bash aws/uninstall.sh [--dry-run]"; exit 0 ;; esac; done
 
-DRY_RUN=false
-VERBOSE=false
-for arg in "$@"; do
-  case "$arg" in
-    --dry-run|-n) DRY_RUN=true ;;
-    --verbose|-v) VERBOSE=true ;;
-    --help|-h)
-      echo "Usage: bash aws/uninstall.sh [--dry-run] [--verbose]"
-      exit 0
-      ;;
-  esac
-done
-
-if [[ "$DRY_RUN" == true ]]; then
-  echo "DRY RUN: would uninstall aws"
-else
-  if [[ "$MODULE_PLATFORM" == mac ]]; then
-    while IFS=$'\t' read -r manager package source; do
-      [[ "$manager" == brew-formula ]] && brew uninstall --force "$package" 2>/dev/null || true
-      [[ "$manager" == brew-cask ]] && brew uninstall --cask --force "$package" 2>/dev/null || true
-    done < <(tool_package_specs aws)
-  elif [[ "$MODULE_PLATFORM" == linux ]]; then
-    while IFS=$'\t' read -r manager package source; do
-      [[ "$manager" == apt ]] && remove_linux_package="$package" || true
-    done < <(tool_package_specs aws)
-    for package in "${remove_linux_package:-}"; do
-      dpkg -s "$package" >/dev/null 2>&1 && {
-        if [[ "$(id -u)" == 0 ]]; then apt-get purge -y "$package"; else sudo apt-get purge -y "$package"; fi
-      } || true
-    done
-  else
-    while IFS=$'\t' read -r manager package source; do
-      [[ "$manager" == winget || "$manager" == winget-store ]] && winget uninstall --exact --id "$package" --silent --disable-interactivity 2>/dev/null || true
-    done < <(tool_package_specs aws)
+if [[ "$MODULE_PLATFORM" == mac ]]; then
+  if brew list --versions awscli >/dev/null 2>&1; then
+    if [[ "$DRY_RUN" == true ]]; then echo "DRY RUN: would run brew uninstall awscli"; else brew uninstall awscli; fi
+  else echo "AWS CLI is not installed by Homebrew."; fi
+elif [[ "$MODULE_PLATFORM" == linux ]]; then
+  if [[ "$DRY_RUN" == true ]]; then
+    command -v aws >/dev/null 2>&1 && echo "DRY RUN: would uninstall AWS CLI v2" || echo "AWS CLI is not installed."
+  elif [[ -x /usr/local/aws-cli/v2/current/uninstall ]]; then
+    if [[ "$(id -u)" == 0 ]]; then /usr/local/aws-cli/v2/current/uninstall; else sudo /usr/local/aws-cli/v2/current/uninstall; fi
+  else echo "AWS CLI is not installed."
   fi
-fi
-
-if [[ "$DRY_RUN" != true ]] && ! catalog_tool_present aws; then
-  tool_state_remove aws || true
+else
+  if [[ "$DRY_RUN" == true ]]; then echo "DRY RUN: would run winget uninstall --exact --id Amazon.AWSCLI"; else winget uninstall --exact --id Amazon.AWSCLI --silent --disable-interactivity; fi
 fi

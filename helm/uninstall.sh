@@ -32,10 +32,30 @@ if [[ ! -f "$SCRIPT_DIR/../.modules/platform.sh" && "${TOOL_SHED_BOOTSTRAPPED:-0
   rm -rf "$tmpdir"
   exit $rc
 fi
+# Stand-alone bootstrap
+if [[ ! -f "$SCRIPT_DIR/../.modules/platform.sh" && "${TOOL_SHED_BOOTSTRAPPED:-0}" != "1" ]]; then
+  command -v curl >/dev/null 2>&1 || { echo "curl is required to bootstrap helm/uninstall.sh" >&2; exit 1; }
+  repo="${TOOL_SHED_REPO:-derekpedersen/tool-shed}"
+  ref="${TOOL_SHED_REF:-main}"
+  tmpdir="$(mktemp -d)"
+  archive="$tmpdir/tool-shed.tar.gz"
+  curl -fsSL "https://codeload.github.com/$repo/tar.gz/refs/heads/$ref" -o "$archive" || { rm -rf "$tmpdir"; exit 1; }
+  tar -xzf "$archive" -C "$tmpdir" || { rm -rf "$tmpdir"; exit 1; }
+  extracted="$(find "$tmpdir" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+  if [[ -z "$extracted" || ! -f "$extracted/helm/uninstall.sh" ]]; then
+    rm -rf "$tmpdir"
+    echo "Standalone bootstrap failed: helm/uninstall.sh was not found." >&2
+    exit 1
+  fi
+  TOOL_SHED_BOOTSTRAPPED=1 TOOL_SHED_REF="$ref" TOOL_SHED_REPO="$repo" bash "$extracted/helm/uninstall.sh" "$@"
+  rc=$?
+  rm -rf "$tmpdir"
+  exit "$rc"
+fi
 source "$SCRIPT_DIR/../.modules/platform.sh"
 
-DRY_RUN=false
-VERBOSE=false
+DRY_RUN="${DRY_RUN:-false}"
+VERBOSE="${TOOL_SHED_VERBOSE:-false}"
 for arg in "$@"; do
   case "$arg" in
     --dry-run|-n) DRY_RUN=true ;;

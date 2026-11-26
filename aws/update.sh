@@ -1,22 +1,7 @@
 #!/usr/bin/env bash
-
-# ============================================================
-# aws updater
-# ============================================================
-#
-# Purpose:
-#   Update aws independently of bundle and central controller scripts.
-#
-# Notes:
-#   A dry run never refreshes metadata or changes state. Managed tools
-#   keep the existing package/source and major-version safety behavior.
-# ============================================================
-
 set -euo pipefail
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-}")" && pwd)"
-
-# Bootstrap this module when it is downloaded without its checkout files.
+# Stand-alone bootstrap
 if [[ ! -f "$SCRIPT_DIR/../.modules/platform.sh" && "${TOOL_SHED_BOOTSTRAPPED:-0}" != "1" ]]; then
   command -v curl >/dev/null 2>&1 || { echo "curl is required to bootstrap aws/update.sh" >&2; exit 1; }
   repo="${TOOL_SHED_REPO:-derekpedersen/tool-shed}"
@@ -37,60 +22,16 @@ if [[ ! -f "$SCRIPT_DIR/../.modules/platform.sh" && "${TOOL_SHED_BOOTSTRAPPED:-0
   exit "$rc"
 fi
 source "$SCRIPT_DIR/../.modules/platform.sh"
-
-DRY_RUN=false
-ALLOW_MAJOR=false
-VERBOSE=false
-for arg in "$@"; do
-  case "$arg" in
-    --dry-run|-n) DRY_RUN=true ;;
-    --allow-major) ALLOW_MAJOR=true ;;
-    --verbose|-v) VERBOSE=true ;;
-    --help|-h)
-      echo "Usage: bash aws/update.sh [--dry-run] [--allow-major] [--verbose]"
-      exit 0
-      ;;
-  esac
-done
-
-if [[ "$DRY_RUN" != true ]] && ! tool_state_read aws; then
-  echo "SKIPPED: aws is not managed. Use bash update.sh --adopt aws first." >&2
-  exit 3
-fi
-
-if [[ -f "$(tool_state_dir)/pins/aws" ]]; then
-  echo "SKIPPED: aws is pinned in the tool-shed state directory."
-  exit 3
-fi
+DRY_RUN="${DRY_RUN:-false}"
+for arg in "$@"; do case "$arg" in --dry-run|-n) DRY_RUN=true ;; --allow-major) ;; --help|-h) echo "Usage: bash aws/update.sh [--dry-run] [--allow-major]"; exit 0 ;; esac; done
 
 if [[ "$DRY_RUN" == true ]]; then
-  echo "DRY RUN: would check and update aws"
-  exit 0
-fi
-
-if [[ "$MODULE_PLATFORM" == mac ]]; then
-  if [[ "${STATE_MANAGER:-direct}" == brew-formula ]]; then
-    HOMEBREW_NO_AUTO_UPDATE=1 brew upgrade --formula "$STATE_PACKAGE" 2>/dev/null || true
-  elif [[ "${STATE_MANAGER:-direct}" == brew-cask ]]; then
-    HOMEBREW_NO_AUTO_UPDATE=1 brew upgrade --cask "$STATE_PACKAGE" 2>/dev/null || true
-  else
-    echo "SKIPPED: unsupported update source for aws." >&2
-    exit 3
-  fi
+  echo "DRY RUN: would check and update AWS CLI"
+elif [[ "$MODULE_PLATFORM" == mac ]]; then
+  HOMEBREW_NO_AUTO_UPDATE=1 brew upgrade awscli
 elif [[ "$MODULE_PLATFORM" == windows ]]; then
-  if [[ "${STATE_MANAGER:-direct}" == winget || "${STATE_MANAGER:-direct}" == winget-store ]]; then
-    winget upgrade --exact --id "$STATE_PACKAGE" --disable-interactivity --accept-source-agreements --accept-package-agreements || true
-  else
-    echo "SKIPPED: unsupported update source for aws." >&2
-    exit 3
-  fi
+  winget upgrade --exact --id Amazon.AWSCLI --disable-interactivity --accept-source-agreements --accept-package-agreements
 else
-  if [[ "${STATE_MANAGER:-direct}" == apt ]]; then
-    if [[ "$(id -u)" == 0 ]]; then apt-get install --only-upgrade -y "$STATE_PACKAGE"; else sudo apt-get install --only-upgrade -y "$STATE_PACKAGE"; fi
-  else
-    echo "SKIPPED: aws has no supported package-manager update on this platform." >&2
-    exit 3
-  fi
+  echo "AWS CLI v2 on Linux is not package-manager managed here; use the official installer." >&2
+  exit 3
 fi
-
-tool_state_record aws || exit 1

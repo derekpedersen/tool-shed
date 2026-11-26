@@ -1,22 +1,16 @@
 #!/usr/bin/env bash
 
 # ============================================================
-# node uninstaller
+# node uninstall
 # ============================================================
 #
 # Purpose:
-#   Uninstall node independently of bundle and central controller scripts.
-#
-# Notes:
-#   Dry-run mode performs no removal. The state record is removed only
-#   when the tool is no longer present.
+#   Uninstall node independently without central module controllers.
 # ============================================================
 
 set -euo pipefail
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-}")" && pwd)"
-
-# Bootstrap this module when it is downloaded without its checkout files.
+# Stand-alone bootstrap
 if [[ ! -f "$SCRIPT_DIR/../.modules/platform.sh" && "${TOOL_SHED_BOOTSTRAPPED:-0}" != "1" ]]; then
   command -v curl >/dev/null 2>&1 || { echo "curl is required to bootstrap node/uninstall.sh" >&2; exit 1; }
   repo="${TOOL_SHED_REPO:-derekpedersen/tool-shed}"
@@ -38,41 +32,30 @@ if [[ ! -f "$SCRIPT_DIR/../.modules/platform.sh" && "${TOOL_SHED_BOOTSTRAPPED:-0
 fi
 source "$SCRIPT_DIR/../.modules/platform.sh"
 
-DRY_RUN=false
-VERBOSE=false
+DRY_RUN="${DRY_RUN:-false}"
+VERBOSE="${TOOL_SHED_VERBOSE:-false}"
 for arg in "$@"; do
   case "$arg" in
     --dry-run|-n) DRY_RUN=true ;;
     --verbose|-v) VERBOSE=true ;;
-    --help|-h)
-      echo "Usage: bash node/uninstall.sh [--dry-run] [--verbose]"
-      exit 0
-      ;;
+    --help|-h) echo "Usage: bash node/uninstall.sh [--dry-run] [--verbose]"; exit 0 ;;
   esac
 done
 
 if [[ "$DRY_RUN" == true ]]; then
   echo "DRY RUN: would uninstall node"
 else
-  if [[ "$MODULE_PLATFORM" == mac ]]; then
-    while IFS=$'\t' read -r manager package source; do
-      [[ "$manager" == brew-formula ]] && brew uninstall --force "$package" 2>/dev/null || true
-      [[ "$manager" == brew-cask ]] && brew uninstall --cask --force "$package" 2>/dev/null || true
-    done < <(tool_package_specs node)
-  elif [[ "$MODULE_PLATFORM" == linux ]]; then
-    while IFS=$'\t' read -r manager package source; do
-      [[ "$manager" == apt ]] && remove_linux_package="$package" || true
-    done < <(tool_package_specs node)
-    for package in "${remove_linux_package:-}"; do
-      dpkg -s "$package" >/dev/null 2>&1 && {
-        if [[ "$(id -u)" == 0 ]]; then apt-get purge -y "$package"; else sudo apt-get purge -y "$package"; fi
-      } || true
-    done
-  else
-    while IFS=$'\t' read -r manager package source; do
-      [[ "$manager" == winget || "$manager" == winget-store ]] && winget uninstall --exact --id "$package" --silent --disable-interactivity 2>/dev/null || true
-    done < <(tool_package_specs node)
-  fi
+  found=false
+  while IFS=$'\t' read -r manager package source; do
+    case "$MODULE_PLATFORM:$manager" in
+      mac:brew-formula) brew uninstall --force "$package" 2>/dev/null && found=true || true ;;
+      mac:brew-cask) brew uninstall --cask --force "$package" 2>/dev/null && found=true || true ;;
+      linux:apt)
+        if dpkg -s "$package" >/dev/null 2>&1; then if [[ "$(id -u)" == 0 ]]; then apt-get purge -y "$package"; else sudo apt-get purge -y "$package"; fi; found=true; fi
+        ;;
+      windows:winget|windows:winget-store) winget uninstall --exact --id "$package" --silent --disable-interactivity 2>/dev/null && found=true || true ;;
+    esac
+  done < <(tool_package_specs node)
 fi
 
 if [[ "$DRY_RUN" != true ]] && ! catalog_tool_present node; then

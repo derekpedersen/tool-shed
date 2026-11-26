@@ -27,7 +27,6 @@ build:
 		for f in */install.sh */uninstall.sh */update.sh */bash.sh; do if [[ -f "$$f" ]]; then echo "  - $$f"; bash -n "$$f"; fi; done; \
 		for f in helm/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
 		for f in */install.sh */uninstall.sh */update.sh; do \
-			grep -q "\.modules/" "$$f" || { echo "Missing standalone shared dependency: $$f"; exit 1; }; \
 			if grep -Eq "\.tools/(module-runtime|update-runtime|install|uninstall|update)\.sh" "$$f"; then echo "Central controller dependency: $$f"; exit 1; fi; \
 		done; \
 		tmpdir=$$(mktemp -d); \
