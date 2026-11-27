@@ -20,8 +20,8 @@ SSH keys provide a secure way to authenticate to remote hosts without entering a
 From repo root:
 
 ```bash
-bash ./.tools/install.sh ssh-key
-bash ./.tools/uninstall.sh ssh-key
+bash ./.scripts/install.sh ssh-key
+bash ./.scripts/uninstall.sh ssh-key
 ```
 
 PowerShell (Windows):

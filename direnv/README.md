@@ -19,6 +19,6 @@ direnv loads and unloads environment variables automatically based on the curren
 From repo root:
 
 ```bash
-bash ./.tools/install.sh direnv
-bash ./.tools/uninstall.sh direnv
+bash ./.scripts/install.sh direnv
+bash ./.scripts/uninstall.sh direnv
 ```

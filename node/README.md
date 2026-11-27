@@ -20,8 +20,8 @@ Node.js is a JavaScript runtime for building web apps, developer tooling, server
 From repo root:
 
 ```bash
-bash ./.tools/install.sh node
-bash ./.tools/uninstall.sh node
+bash ./.scripts/install.sh node
+bash ./.scripts/uninstall.sh node
 ```
 
 PowerShell (Windows):

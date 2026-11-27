@@ -20,7 +20,7 @@ source "$SCRIPT_DIR/common.sh"
 
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-if [[ ! -f "$REPO_ROOT/.bash/install.sh" || ! -f "$REPO_ROOT/.tools/install.sh" ]]; then
+if [[ ! -f "$REPO_ROOT/.bash/install.sh" || ! -f "$REPO_ROOT/.modules/common.sh" ]]; then
   if [[ "${TOOL_SHED_BOOTSTRAPPED:-0}" == "1" ]]; then
     echo "Required installer files are missing from $REPO_ROOT and bootstrap already ran."
     exit 1
@@ -85,7 +85,7 @@ prompt_adopt_unmanaged_tools() {
     [[ -n "$tool" ]] || continue
     [[ "$tool" == "TOOL" ]] && continue
     unmanaged+=("$tool")
-  done < <(bash "$REPO_ROOT/.tools/list.sh" 2>/dev/null | awk '$3 == "unmanaged" {print $1}')
+  done < <(bash "$REPO_ROOT/.scripts/list.sh" 2>/dev/null | awk '$3 == "unmanaged" {print $1}')
 
   if (( ${#unmanaged[@]} == 0 )); then
     return 0
@@ -97,7 +97,7 @@ prompt_adopt_unmanaged_tools() {
 
   echo "Detected unmanaged installed tools: ${unmanaged[*]}." > /dev/tty
   if confirm "Adopt them as managed now?" "n"; then
-    bash "$REPO_ROOT/.tools/update.sh" --adopt "${unmanaged[@]}"
+    bash "$REPO_ROOT/.scripts/update.sh" --adopt "${unmanaged[@]}"
   fi
 }
 
@@ -232,7 +232,47 @@ fi
 
 if [[ "$run_tools" == true ]]; then
   read -r -a tool_args <<< "$tools_target"
-  bash "$REPO_ROOT/.tools/install.sh" "${tool_args[@]}"
+
+  MODULES_DIR="$REPO_ROOT/.modules"
+  source "$MODULES_DIR/common.sh"
+  source "$MODULES_DIR/state.sh"
+
+  PYTHON_PACKAGE_PROFILE=full
+  GO_PACKAGE_PROFILE=full
+  NODE_PACKAGE_PROFILE=full
+  for arg in "${tool_args[@]}"; do
+    case "$arg" in
+      python-ai|ai) PYTHON_PACKAGE_PROFILE=ai ;;
+      python-core|python-dev) PYTHON_PACKAGE_PROFILE=core ;;
+      python-full|python) PYTHON_PACKAGE_PROFILE=full ;;
+      go-ai|ai) GO_PACKAGE_PROFILE=ai ;;
+      go-core|go-dev) GO_PACKAGE_PROFILE=core ;;
+      go-full|go) GO_PACKAGE_PROFILE=full ;;
+      node-core|node-dev) NODE_PACKAGE_PROFILE=core ;;
+      node-full|node) NODE_PACKAGE_PROFILE=full ;;
+    esac
+  done
+
+  TARGET_LIST=()
+  while IFS= read -r target; do
+    [[ -n "$target" ]] && TARGET_LIST+=("$target")
+  done < <(resolve_target_tools "${tool_args[@]}")
+
+  failures=0
+  for tool in "${TARGET_LIST[@]}"; do
+    module="$REPO_ROOT/$tool/install.sh"
+    if [[ ! -f "$module" ]]; then
+      echo "Missing module installer: $module" >&2
+      failures=$((failures + 1))
+      continue
+    fi
+    if ! DRY_RUN=false PYTHON_PACKAGE_PROFILE="$PYTHON_PACKAGE_PROFILE" GO_PACKAGE_PROFILE="$GO_PACKAGE_PROFILE" NODE_PACKAGE_PROFILE="$NODE_PACKAGE_PROFILE" bash "$module"; then
+      echo "Module install failed: $tool" >&2
+      failures=$((failures + 1))
+    fi
+  done
+
+  [[ $failures -eq 0 ]] || { echo "Install finished with $failures failure(s)." >&2; exit 1; }
 fi
 
 prompt_adopt_unmanaged_tools

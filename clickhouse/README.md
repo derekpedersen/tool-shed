@@ -20,8 +20,8 @@ ClickHouse is a columnar database for analytical queries, metrics, and event-dri
 From repo root:
 
 ```bash
-bash ./.tools/install.sh clickhouse
-bash ./.tools/uninstall.sh clickhouse
+bash ./.scripts/install.sh clickhouse
+bash ./.scripts/uninstall.sh clickhouse
 ```
 
 PowerShell (Windows):

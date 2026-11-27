@@ -20,8 +20,8 @@ PostgreSQL is a powerful open-source relational database commonly used for appli
 From repo root:
 
 ```bash
-bash ./.tools/install.sh postgres
-bash ./.tools/uninstall.sh postgres
+bash ./.scripts/install.sh postgres
+bash ./.scripts/uninstall.sh postgres
 ```
 
 PowerShell (Windows):

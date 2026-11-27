@@ -13,11 +13,12 @@ set -euo pipefail
 # ============================================================
 
 UPDATE_TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$UPDATE_TOOLS_DIR/tool-catalog.sh"
-source "$UPDATE_TOOLS_DIR/state.sh"
+MODULES_DIR="$(cd "$UPDATE_TOOLS_DIR/../.modules" && pwd)"
+source "$MODULES_DIR/tool-catalog.sh"
+source "$MODULES_DIR/state.sh"
 UPDATE_PLATFORM_FILE="$TOOL_CATALOG_PLATFORM"
 [[ "$UPDATE_PLATFORM_FILE" != mac ]] || UPDATE_PLATFORM_FILE=macos
-source "$UPDATE_TOOLS_DIR/$UPDATE_PLATFORM_FILE.sh"
+source "$UPDATE_TOOLS_DIR/../.tools/$UPDATE_PLATFORM_FILE.sh"
 
 update_skip() {
   echo "SKIPPED: $*"
@@ -160,7 +161,7 @@ module_update() {
       return 3
       ;;
   esac
-  tool_state_read "$tool" || { update_skip "$tool is not managed. Use .tools/update.sh --adopt $tool first."; return 3; }
+  tool_state_read "$tool" || { update_skip "$tool is not managed. Use .scripts/update.sh --adopt $tool first."; return 3; }
   if [[ -f "$(tool_state_dir)/pins/$tool" ]]; then
     update_skip "$tool is pinned in the tool-shed state directory."
     return 3

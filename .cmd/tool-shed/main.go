@@ -397,7 +397,7 @@ func filterNativeUpdateTargets(stateDir string, resolved []string, opts nativeOp
 		record, err := state.ReadToolRecord(recordPath)
 		if err != nil {
 			if errors.Is(err, os.ErrNotExist) {
-				fmt.Fprintf(os.Stdout, "SKIPPED %s is not managed. Use .tools/update.sh --adopt %s first.\n", tool, tool)
+				fmt.Fprintf(os.Stdout, "SKIPPED %s is not managed. Use .scripts/update.sh --adopt %s first.\n", tool, tool)
 				continue
 			}
 			return nil, err

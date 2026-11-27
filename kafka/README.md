@@ -20,8 +20,8 @@ Apache Kafka is a distributed event streaming platform used for topics, event pi
 From repo root:
 
 ```bash
-bash ./.tools/install.sh kafka
-bash ./.tools/uninstall.sh kafka
+bash ./.scripts/install.sh kafka
+bash ./.scripts/uninstall.sh kafka
 ```
 
 PowerShell (Windows):

@@ -20,8 +20,8 @@ nvm is a Node version manager that lets you install and switch between multiple 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh nvm
-bash ./.tools/uninstall.sh nvm
+bash ./.scripts/install.sh nvm
+bash ./.scripts/uninstall.sh nvm
 ```
 
 PowerShell (Windows):

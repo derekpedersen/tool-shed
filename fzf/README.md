@@ -19,6 +19,6 @@ fzf is a fuzzy finder for the terminal that makes searching and selecting files 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh fzf
-bash ./.tools/uninstall.sh fzf
+bash ./.scripts/install.sh fzf
+bash ./.scripts/uninstall.sh fzf
 ```

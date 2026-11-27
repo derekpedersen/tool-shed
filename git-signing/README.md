@@ -20,8 +20,8 @@ Git signing adds commit and tag verification through cryptographic keys, helping
 From repo root:
 
 ```bash
-bash ./.tools/install.sh git-signing
-bash ./.tools/uninstall.sh git-signing
+bash ./.scripts/install.sh git-signing
+bash ./.scripts/uninstall.sh git-signing
 ```
 
 PowerShell (Windows):

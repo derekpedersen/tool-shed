@@ -24,8 +24,8 @@ Accepted alias names: code
 From repo root:
 
 ```bash
-bash ./.tools/install.sh vscode
-bash ./.tools/uninstall.sh vscode
+bash ./.scripts/install.sh vscode
+bash ./.scripts/uninstall.sh vscode
 ```
 
 PowerShell (Windows):

@@ -21,8 +21,8 @@ Docker packages applications and dependencies into portable containers so they r
 From repo root:
 
 ```bash
-bash ./.tools/install.sh docker
-bash ./.tools/uninstall.sh docker
+bash ./.scripts/install.sh docker
+bash ./.scripts/uninstall.sh docker
 ```
 
 PowerShell (Windows):

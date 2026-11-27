@@ -25,15 +25,15 @@ Accepted aliases: `java`, `jdk`, `openjdk`, and `temurin`.
 From the repository root:
 
 ```bash
-bash ./.tools/install.sh java
-bash ./.tools/uninstall.sh java
+bash ./.scripts/install.sh java
+bash ./.scripts/uninstall.sh java
 ```
 
 Dry run:
 
 ```bash
-bash ./.tools/install.sh java --dry-run
-bash ./.tools/uninstall.sh java --dry-run
+bash ./.scripts/install.sh java --dry-run
+bash ./.scripts/uninstall.sh java --dry-run
 ```
 
 On Windows, run the module entrypoints from PowerShell:

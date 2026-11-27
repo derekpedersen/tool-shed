@@ -19,6 +19,6 @@ kubeseal encrypts Kubernetes Secrets so they can be safely stored and distribute
 From repo root:
 
 ```bash
-bash ./.tools/install.sh kubeseal
-bash ./.tools/uninstall.sh kubeseal
+bash ./.scripts/install.sh kubeseal
+bash ./.scripts/uninstall.sh kubeseal
 ```

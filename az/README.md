@@ -25,8 +25,8 @@ Accepted alias names: azure, azure-cli
 From repo root:
 
 ```bash
-bash ./.tools/install.sh az
-bash ./.tools/uninstall.sh az
+bash ./.scripts/install.sh az
+bash ./.scripts/uninstall.sh az
 ```
 
 PowerShell (Windows):

@@ -24,8 +24,8 @@ Accepted alias names: go, golang
 From repo root:
 
 ```bash
-bash ./.tools/install.sh golang
-bash ./.tools/uninstall.sh golang
+bash ./.scripts/install.sh golang
+bash ./.scripts/uninstall.sh golang
 ```
 
 PowerShell (Windows):

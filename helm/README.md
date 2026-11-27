@@ -21,8 +21,8 @@ Helm is the package manager for Kubernetes that helps define, install, and upgra
 From repo root:
 
 ```bash
-bash ./.tools/install.sh helm
-bash ./.tools/uninstall.sh helm
+bash ./.scripts/install.sh helm
+bash ./.scripts/uninstall.sh helm
 ```
 
 Then use the installed helpers from your shell:

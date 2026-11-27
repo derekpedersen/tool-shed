@@ -21,8 +21,8 @@ Git is the standard version control system for tracking code changes, collaborat
 From repo root:
 
 ```bash
-bash ./.tools/install.sh git
-bash ./.tools/uninstall.sh git
+bash ./.scripts/install.sh git
+bash ./.scripts/uninstall.sh git
 ```
 
 PowerShell (Windows):

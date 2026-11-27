@@ -19,6 +19,6 @@ TFLint is a Terraform linter for catching configuration issues earlier in the wo
 From repo root:
 
 ```bash
-bash ./.tools/install.sh tflint
-bash ./.tools/uninstall.sh tflint
+bash ./.scripts/install.sh tflint
+bash ./.scripts/uninstall.sh tflint
 ```

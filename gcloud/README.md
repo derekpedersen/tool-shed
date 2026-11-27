@@ -25,8 +25,8 @@ Accepted alias names: google-cloud
 From repo root:
 
 ```bash
-bash ./.tools/install.sh gcloud
-bash ./.tools/uninstall.sh gcloud
+bash ./.scripts/install.sh gcloud
+bash ./.scripts/uninstall.sh gcloud
 ```
 
 PowerShell (Windows):

@@ -14,9 +14,9 @@ Module for native C and C++ compiler toolchains. It does not install CMake or Ni
 From the repository root:
 
 ```bash
-bash ./.tools/install.sh cpp
-bash ./.tools/install.sh 'c++'
-bash ./.tools/uninstall.sh cpp
+bash ./.scripts/install.sh cpp
+bash ./.scripts/install.sh 'c++'
+bash ./.scripts/uninstall.sh cpp
 ```
 
 On Windows, run the module entrypoints from PowerShell:

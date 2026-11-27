@@ -20,8 +20,8 @@ Redis is an in-memory data store used for caching, sessions, queues, and fast re
 From repo root:
 
 ```bash
-bash ./.tools/install.sh redis
-bash ./.tools/uninstall.sh redis
+bash ./.scripts/install.sh redis
+bash ./.scripts/uninstall.sh redis
 ```
 
 PowerShell (Windows):

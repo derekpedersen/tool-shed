@@ -20,8 +20,8 @@ unzip is a utility for extracting files from ZIP archives, commonly used for pac
 From repo root:
 
 ```bash
-bash ./.tools/install.sh unzip
-bash ./.tools/uninstall.sh unzip
+bash ./.scripts/install.sh unzip
+bash ./.scripts/uninstall.sh unzip
 ```
 
 PowerShell (Windows):

@@ -20,8 +20,8 @@ This module provides identity-focused shell patterns and local auth-related help
 From repo root:
 
 ```bash
-bash ./.tools/install.sh identity
-bash ./.tools/uninstall.sh identity
+bash ./.scripts/install.sh identity
+bash ./.scripts/uninstall.sh identity
 ```
 
 PowerShell (Windows):

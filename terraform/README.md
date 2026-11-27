@@ -19,6 +19,6 @@ Terraform is an infrastructure-as-code tool for provisioning and managing cloud 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh terraform
-bash ./.tools/uninstall.sh terraform
+bash ./.scripts/install.sh terraform
+bash ./.scripts/uninstall.sh terraform
 ```

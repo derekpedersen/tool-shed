@@ -20,8 +20,8 @@ RabbitMQ is a message broker for decoupling application components and distribut
 From repo root:
 
 ```bash
-bash ./.tools/install.sh rabbitmq
-bash ./.tools/uninstall.sh rabbitmq
+bash ./.scripts/install.sh rabbitmq
+bash ./.scripts/uninstall.sh rabbitmq
 ```
 
 PowerShell (Windows):

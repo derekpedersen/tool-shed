@@ -20,8 +20,8 @@ yq is a command-line tool for processing YAML data, making it easier to query, t
 From repo root:
 
 ```bash
-bash ./.tools/install.sh yq
-bash ./.tools/uninstall.sh yq
+bash ./.scripts/install.sh yq
+bash ./.scripts/uninstall.sh yq
 ```
 
 PowerShell (Windows):

@@ -20,8 +20,8 @@ GPG is a cryptography tool for signing, encrypting, and managing keys used to ve
 From repo root:
 
 ```bash
-bash ./.tools/install.sh gpg
-bash ./.tools/uninstall.sh gpg
+bash ./.scripts/install.sh gpg
+bash ./.scripts/uninstall.sh gpg
 ```
 
 PowerShell (Windows):

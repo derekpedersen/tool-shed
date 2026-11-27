@@ -20,8 +20,8 @@ Elasticsearch is a distributed search and analytics engine commonly used for log
 From repo root:
 
 ```bash
-bash ./.tools/install.sh elasticsearch
-bash ./.tools/uninstall.sh elasticsearch
+bash ./.scripts/install.sh elasticsearch
+bash ./.scripts/uninstall.sh elasticsearch
 ```
 
 PowerShell (Windows):

@@ -25,8 +25,8 @@ Accepted alias names: digitalocean, doks
 From repo root:
 
 ```bash
-bash ./.tools/install.sh doctl
-bash ./.tools/uninstall.sh doctl
+bash ./.scripts/install.sh doctl
+bash ./.scripts/uninstall.sh doctl
 ```
 
 PowerShell (Windows):

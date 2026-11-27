@@ -20,8 +20,8 @@ curl is a command-line tool for transferring data from or to a server using URLs
 From repo root:
 
 ```bash
-bash ./.tools/install.sh curl
-bash ./.tools/uninstall.sh curl
+bash ./.scripts/install.sh curl
+bash ./.scripts/uninstall.sh curl
 ```
 
 PowerShell (Windows):

@@ -25,8 +25,8 @@ Accepted alias names: awscli
 From repo root:
 
 ```bash
-bash ./.tools/install.sh aws
-bash ./.tools/uninstall.sh aws
+bash ./.scripts/install.sh aws
+bash ./.scripts/uninstall.sh aws
 ```
 
 PowerShell (Windows):

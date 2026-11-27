@@ -19,6 +19,6 @@ stern tails logs from multiple Kubernetes pods and containers at the same time, 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh stern
-bash ./.tools/uninstall.sh stern
+bash ./.scripts/install.sh stern
+bash ./.scripts/uninstall.sh stern
 ```

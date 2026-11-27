@@ -20,8 +20,8 @@ jq is a lightweight command-line JSON processor for filtering, formatting, and i
 From repo root:
 
 ```bash
-bash ./.tools/install.sh jq
-bash ./.tools/uninstall.sh jq
+bash ./.scripts/install.sh jq
+bash ./.scripts/uninstall.sh jq
 ```
 
 PowerShell (Windows):

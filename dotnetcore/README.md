@@ -24,8 +24,8 @@ Accepted alias names: dotnet
 From repo root:
 
 ```bash
-bash ./.tools/install.sh dotnetcore
-bash ./.tools/uninstall.sh dotnetcore
+bash ./.scripts/install.sh dotnetcore
+bash ./.scripts/uninstall.sh dotnetcore
 ```
 
 PowerShell (Windows):

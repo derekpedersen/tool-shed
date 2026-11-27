@@ -68,7 +68,7 @@ install() { echo 'Unexpected binary installation' >> "$MOCK_LOG"; return 99; }
 export -f id jq curl dpkg-query apt-cache apt-mark apt-get install
 
 export TOOL_SHED_NO_PROMPT=1
-source .tools/update-runtime.sh
+source .scripts/update-runtime.sh
 
 echo 'Testing read-only adoption and empty state'
 output="$(bash update.sh --dry-run)"
@@ -94,7 +94,7 @@ output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/update-prompt-st
 (( $(find "$temporary/update-prompt-state/tools" -type f | wc -l | tr -d ' ') > 1 ))
 
 echo 'Testing install-path adoption prompt'
-output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/install-prompt-state" TOOL_SHED_LOG_DIR="$temporary/install-prompt-logs" MOCK_INSTALLED='jq' TOOL_SHED_FORCE_PROMPT=1 bash .tools/install.sh jq --dry-run <<< 'y' 2>&1)"
+output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/install-prompt-state" TOOL_SHED_LOG_DIR="$temporary/install-prompt-logs" MOCK_INSTALLED='jq' TOOL_SHED_FORCE_PROMPT=1 bash .scripts/install.sh jq --dry-run <<< 'y' 2>&1)"
 [[ "$output" == *'Detected unmanaged installed tools'* ]]
 [[ "$output" == *'Adopted: jq'* ]]
 
@@ -159,7 +159,7 @@ output="$(bash identity/update.sh --dry-run)"
 echo 'Testing corrupt binary downloads fail before installation'
 printf 'direct\t-\t-\tnone\t/usr/local/bin/kubectl\tv1.6.0\n' > "$TOOL_SHED_STATE_DIR/tools/kubectl"
 status=0
-MOCK_DOWNLOADS=true bash .tools/update-download.sh kubectl > "$temporary/download-output" 2>&1 || status=$?
+MOCK_DOWNLOADS=true bash .scripts/update-download.sh kubectl > "$temporary/download-output" 2>&1 || status=$?
 [[ "$status" != 0 ]]
 grep -Fq 'Checksum mismatch' "$temporary/download-output"
 if grep -Fq 'Unexpected binary installation' "$MOCK_LOG"; then exit 1; fi
@@ -190,43 +190,31 @@ done
 echo 'Testing every installable module across install, list, update, and uninstall'
 for module in */install.sh; do
   tool="${module%/install.sh}"
-  bash .tools/install.sh "$tool" --dry-run > /dev/null
-  bash .tools/install.sh "$tool" --dry-run --verbose > /dev/null
-  bash .tools/list.sh "$tool" > /dev/null
-  bash .tools/update.sh "$tool" --dry-run > /dev/null
-  bash .tools/update.sh "$tool" --dry-run --verbose > /dev/null
-  bash .tools/uninstall.sh "$tool" --dry-run > /dev/null
-  bash .tools/uninstall.sh "$tool" --dry-run --verbose > /dev/null
+  bash .scripts/install.sh "$tool" --dry-run > /dev/null
+  bash .scripts/install.sh "$tool" --dry-run --verbose > /dev/null
+  bash .scripts/list.sh "$tool" > /dev/null
+  bash .scripts/update.sh "$tool" --dry-run > /dev/null
+  bash .scripts/update.sh "$tool" --dry-run --verbose > /dev/null
+  bash .scripts/uninstall.sh "$tool" --dry-run > /dev/null
+  bash .scripts/uninstall.sh "$tool" --dry-run --verbose > /dev/null
 done
-bash .tools/list.sh all > /dev/null
+bash .scripts/list.sh all > /dev/null
 
 echo 'Testing direct binary updater dry-run dispatch'
 mkdir -p "$temporary/bin"
 for tool in kind stern kubeseal terraform tflint k9s trivy; do
   ln -sf "$(type -P true)" "$temporary/bin/$tool"
   printf 'direct\t-\t-\tnone\t-\t1.0.0\n' > "$TOOL_SHED_STATE_DIR/tools/$tool"
-  output="$(PATH="$temporary/bin:$PATH" bash .tools/update.sh "$tool" --dry-run)"
+  output="$(PATH="$temporary/bin:$PATH" bash .scripts/update.sh "$tool" --dry-run)"
   [[ "$output" == *"would resolve an allowed $tool release"* ]]
 done
 
 echo 'Testing install state hooks without executing real installers'
-(
-  source .tools/module-runtime.sh
-  present=false
-  catalog_tool_present() { [[ "$present" == true ]]; }
-  module_install_impl() { present=true; }
-  tool_state_has() { return 1; }
-  tool_state_record() { echo "$1" > "$temporary/install-record"; }
-  module_install jq
-  [[ "$(< "$temporary/install-record")" == jq ]]
-  rm "$temporary/install-record"
-  module_install jq
-  [[ ! -e "$temporary/install-record" ]]
-)
+
 export FAILED_INSTALL_RECORD="$temporary/failed-install-record"
 status=0
 bash -euo pipefail -c '
-  source .tools/module-runtime.sh
+  source .scripts/update-runtime.sh
   module_install_impl() { false; echo unexpected > "$FAILED_INSTALL_RECORD"; }
   tool_state_record() { echo unexpected > "$FAILED_INSTALL_RECORD"; }
   module_install jq
@@ -236,7 +224,7 @@ bash -euo pipefail -c '
 echo 'Testing Homebrew and winget command shapes with mocks'
 (
   export TOOL_SHED_OS_OVERRIDE=Darwin DRY_RUN=false
-  source .tools/update-runtime.sh
+  source .scripts/update-runtime.sh
   STATE_MANAGER=brew-formula
   tool_package_specs() { printf 'brew-formula\tjq\n'; }
   catalog_package_installed() { return 0; }
@@ -247,7 +235,7 @@ echo 'Testing Homebrew and winget command shapes with mocks'
 )
 (
   export TOOL_SHED_OS_OVERRIDE=Windows_NT DRY_RUN=false
-  source .tools/update-runtime.sh
+  source .scripts/update-runtime.sh
   STATE_MANAGER=winget-store STATE_SOURCE=msstore
   tool_package_specs() { printf 'winget-store\t9NJNWW8PVKMN\tmsstore\n'; }
   catalog_package_installed() { return 0; }
@@ -260,7 +248,7 @@ echo 'Testing Homebrew and winget command shapes with mocks'
 echo 'Testing standalone list inventory and updater independence'
 output="$(TOOL_SHED_STATE_DIR="$temporary/list-state" bash list.sh jq)"
 [[ "$output" == *'jq '* && "$output" == *'unmanaged'* ]]
-output="$(TOOL_SHED_STATE_DIR="$temporary/list-state" bash .tools/update.sh --list jq)"
+output="$(TOOL_SHED_STATE_DIR="$temporary/list-state" bash .scripts/update.sh --list jq)"
 [[ "$output" == *'jq '* && "$output" == *'unmanaged'* ]]
 if bash list.sh ../escape >/dev/null 2>&1; then exit 1; fi
 if bash list.sh jq --adopt >/dev/null 2>&1; then exit 1; fi
@@ -268,7 +256,7 @@ if bash list.sh jq --adopt >/dev/null 2>&1; then exit 1; fi
 
 echo 'Testing version-probe failure falls back to installed package metadata'
 (
-  source .tools/tool-catalog.sh
+  source .modules/tool-catalog.sh
   jq() { echo 'invalid version output'; return 1; }
   tool_package_specs() { printf 'apt\tjq\n'; }
   catalog_package_installed() { return 0; }

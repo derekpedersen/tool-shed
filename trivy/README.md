@@ -19,6 +19,6 @@ Trivy is a security scanner for vulnerabilities and configuration issues in file
 From repo root:
 
 ```bash
-bash ./.tools/install.sh trivy
-bash ./.tools/uninstall.sh trivy
+bash ./.scripts/install.sh trivy
+bash ./.scripts/uninstall.sh trivy
 ```

@@ -19,6 +19,6 @@ fd is a fast and friendly alternative to `find` for quick file and directory sea
 From repo root:
 
 ```bash
-bash ./.tools/install.sh fd
-bash ./.tools/uninstall.sh fd
+bash ./.scripts/install.sh fd
+bash ./.scripts/uninstall.sh fd
 ```

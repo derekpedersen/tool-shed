@@ -32,10 +32,10 @@ Canonical bundle names are defined in `common.sh` and intentionally limited to:
 - update.sh / update.ps1: managed tool and bundle update controllers.
 - list.sh: standalone, read-only inventory controller, independent of updates.
 - state.sh: per-user installation source, profile, and bundle records.
-- update-runtime.sh / update-download.sh: update guards and verified upstream downloads.
+- Compatibility platform helpers and PowerShell wrappers live here; update runtime and downloads are owned by `.scripts`.
 - update-test.sh: isolated update regression tests, run by `make test-updates`.
 - common.sh: bundle definitions, alias normalization, and shared helper functions.
-- module-runtime.sh: shared runtime sourced by per-module install/uninstall scripts.
+- Per-tool modules own standalone install/uninstall/update behavior; no module-runtime dispatch exists here.
 - macos.sh: macOS platform install implementation used by module runtime.
 - linux.sh: Linux platform install implementation used by module runtime.
 - windows.sh: Windows platform install/uninstall implementation used by module runtime.
@@ -50,13 +50,13 @@ the `.services` Compose stack.
 bash update.sh --dry-run            # Preview all recorded, installed tools
 bash update.sh                      # Update those tools
 bash .scripts/update.sh --dry-run   # Force shell-only update wrapper
-bash .tools/update.sh cloud         # Only installed, managed cloud bundle members
-bash .tools/update.sh git kubectl    # Selected tools, with aliases supported
+bash .scripts/update.sh cloud         # Only installed, managed cloud bundle members
+bash .scripts/update.sh git kubectl    # Selected tools, with aliases supported
 bash jq/update.sh --dry-run         # Individual module, same options and guards
-bash .tools/update.sh --list         # Recorded tools and requested bundles
+bash .scripts/update.sh --list         # Recorded tools and requested bundles
 ```
 
-`bash .tools/update.sh --list` delegates to the standalone root `list.sh` for
+`bash .scripts/update.sh --list` delegates to the standalone root `list.sh` for
 compatibility. The standalone command does not load the update runtime:
 
 ```bash

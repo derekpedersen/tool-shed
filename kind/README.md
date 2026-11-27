@@ -19,6 +19,6 @@ kind creates local Kubernetes clusters for development and testing using contain
 From repo root:
 
 ```bash
-bash ./.tools/install.sh kind
-bash ./.tools/uninstall.sh kind
+bash ./.scripts/install.sh kind
+bash ./.scripts/uninstall.sh kind
 ```

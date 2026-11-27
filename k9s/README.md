@@ -19,6 +19,6 @@ k9s is a terminal-based Kubernetes dashboard for navigating clusters, pods, and 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh k9s
-bash ./.tools/uninstall.sh k9s
+bash ./.scripts/install.sh k9s
+bash ./.scripts/uninstall.sh k9s
 ```

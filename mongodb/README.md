@@ -20,8 +20,8 @@ MongoDB is a document-oriented NoSQL database for flexible JSON-like data models
 From repo root:
 
 ```bash
-bash ./.tools/install.sh mongodb
-bash ./.tools/uninstall.sh mongodb
+bash ./.scripts/install.sh mongodb
+bash ./.scripts/uninstall.sh mongodb
 ```
 
 PowerShell (Windows):

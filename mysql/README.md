@@ -20,8 +20,8 @@ MySQL is a widely used relational database engine for application data, local de
 From repo root:
 
 ```bash
-bash ./.tools/install.sh mysql
-bash ./.tools/uninstall.sh mysql
+bash ./.scripts/install.sh mysql
+bash ./.scripts/uninstall.sh mysql
 ```
 
 PowerShell (Windows):

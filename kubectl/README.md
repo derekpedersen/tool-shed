@@ -25,8 +25,8 @@ Accepted alias names: kubernetes-cli
 From repo root:
 
 ```bash
-bash ./.tools/install.sh kubectl
-bash ./.tools/uninstall.sh kubectl
+bash ./.scripts/install.sh kubectl
+bash ./.scripts/uninstall.sh kubectl
 ```
 
 PowerShell (Windows):

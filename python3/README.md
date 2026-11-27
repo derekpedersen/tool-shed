@@ -25,8 +25,8 @@ Accepted alias names: python, python3
 From repo root:
 
 ```bash
-bash ./.tools/install.sh python3
-bash ./.tools/uninstall.sh python3
+bash ./.scripts/install.sh python3
+bash ./.scripts/uninstall.sh python3
 ```
 
 PowerShell (Windows):

@@ -19,6 +19,6 @@ ripgrep (`rg`) is a fast text-search tool for code and files, designed for devel
 From repo root:
 
 ```bash
-bash ./.tools/install.sh rg
-bash ./.tools/uninstall.sh rg
+bash ./.scripts/install.sh rg
+bash ./.scripts/uninstall.sh rg
 ```

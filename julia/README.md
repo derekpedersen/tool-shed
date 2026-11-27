@@ -14,9 +14,9 @@ Module for Julia installed and managed through the official Juliaup installer. F
 From the repository root:
 
 ```bash
-bash ./.tools/install.sh julia
-bash ./.tools/install.sh juliaup
-bash ./.tools/uninstall.sh julia
+bash ./.scripts/install.sh julia
+bash ./.scripts/install.sh juliaup
+bash ./.scripts/uninstall.sh julia
 ```
 
 On Windows, run the module entrypoints from PowerShell:

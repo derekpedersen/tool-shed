@@ -19,6 +19,6 @@ The GitHub CLI (`gh`) lets you work with GitHub repositories, pull requests, iss
 From repo root:
 
 ```bash
-bash ./.tools/install.sh gh
-bash ./.tools/uninstall.sh gh
+bash ./.scripts/install.sh gh
+bash ./.scripts/uninstall.sh gh
 ```

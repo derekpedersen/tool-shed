@@ -20,8 +20,8 @@ This module provides Git configuration helpers for standard local developer setu
 From repo root:
 
 ```bash
-bash ./.tools/install.sh git-config
-bash ./.tools/uninstall.sh git-config
+bash ./.scripts/install.sh git-config
+bash ./.scripts/uninstall.sh git-config
 ```
 
 PowerShell (Windows):

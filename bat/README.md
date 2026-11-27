@@ -19,6 +19,6 @@ bat is a syntax-highlighted, Git-aware replacement for the shell `cat` command. 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh bat
-bash ./.tools/uninstall.sh bat
+bash ./.scripts/install.sh bat
+bash ./.scripts/uninstall.sh bat
 ```

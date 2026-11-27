@@ -14,9 +14,9 @@ Module for the R interpreter, used for statistical computing and graphics. This 
 From the repository root:
 
 ```bash
-bash ./.tools/install.sh r
-bash ./.tools/install.sh R
-bash ./.tools/uninstall.sh r
+bash ./.scripts/install.sh r
+bash ./.scripts/install.sh R
+bash ./.scripts/uninstall.sh r
 ```
 
 `r-lang` is also accepted as an alias.

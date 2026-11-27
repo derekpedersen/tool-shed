@@ -14,9 +14,9 @@ Module for the Rust stable toolchain, installed and managed through the official
 From the repository root:
 
 ```bash
-bash ./.tools/install.sh rust
-bash ./.tools/install.sh rustup
-bash ./.tools/uninstall.sh rust
+bash ./.scripts/install.sh rust
+bash ./.scripts/install.sh rustup
+bash ./.scripts/uninstall.sh rust
 ```
 
 On Windows, run the module entrypoints from PowerShell:

@@ -20,8 +20,8 @@ wget is a command-line utility for downloading files from the web using HTTP, HT
 From repo root:
 
 ```bash
-bash ./.tools/install.sh wget
-bash ./.tools/uninstall.sh wget
+bash ./.scripts/install.sh wget
+bash ./.scripts/uninstall.sh wget
 ```
 
 PowerShell (Windows):

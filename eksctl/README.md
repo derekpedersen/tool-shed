@@ -20,8 +20,8 @@ eksctl is the official CLI for creating and managing Amazon EKS clusters from th
 From repo root:
 
 ```bash
-bash ./.tools/install.sh eksctl
-bash ./.tools/uninstall.sh eksctl
+bash ./.scripts/install.sh eksctl
+bash ./.scripts/uninstall.sh eksctl
 ```
 
 PowerShell (Windows):

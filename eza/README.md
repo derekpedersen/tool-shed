@@ -19,6 +19,6 @@ eza is a modern, feature-rich replacement for the standard Unix `ls` command. Of
 From repo root:
 
 ```bash
-bash ./.tools/install.sh eza
-bash ./.tools/uninstall.sh eza
+bash ./.scripts/install.sh eza
+bash ./.scripts/uninstall.sh eza
 ```

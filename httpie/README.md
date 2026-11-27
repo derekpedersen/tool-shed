@@ -19,6 +19,6 @@ HTTPie is a user-friendly command-line HTTP client for testing APIs and interact
 From repo root:
 
 ```bash
-bash ./.tools/install.sh httpie
-bash ./.tools/uninstall.sh httpie
+bash ./.scripts/install.sh httpie
+bash ./.scripts/uninstall.sh httpie
 ```

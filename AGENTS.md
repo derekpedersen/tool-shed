@@ -12,8 +12,8 @@ This repository contains a tool shed of bash helper modules, local developer ins
 
 ## File layout
 - `.bash/install.sh` / `.bash/uninstall.sh` / `.bash/README.md`: Bash helper entrypoints and docs
-- `.tools/install.sh` / `.tools/uninstall.sh` / `.tools/README.md`: installer/runtime entrypoints and documentation
-- `.tools/common.sh` / `.tools/module-runtime.sh` / `.tools/macos.sh` / `.tools/linux.sh` / `.tools/windows.sh`: shared installer runtime and platform logic
+- `.scripts/install.sh` / `.scripts/uninstall.sh` / `.tools/README.md`: installer/runtime entrypoints and documentation
+- `.scripts/` owns shell operations and update runtimes; `.tools/` retains compatibility platform/PowerShell helpers
 - `.tools/install.ps1` / `.tools/uninstall.ps1`: PowerShell wrappers for Windows
 - `<tool>/`: per-tool modules at repo root containing `install.sh`, `uninstall.sh`, optional `install.windows.ps1`, and optional `bash.sh`
 - `.services/`: local Docker Compose service stack, including `local-dev.sh`, `docker-compose.yml`, `grafana/`, and `prometheus/`

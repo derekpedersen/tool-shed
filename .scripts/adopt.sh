@@ -18,7 +18,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 usage() {
-  echo "Usage: bash .tools/adopt.sh [--prompt] [TOOL ...]"
+  echo "Usage: bash .scripts/adopt.sh [--prompt] [TOOL ...]"
   echo "Adopt installed but unmanaged tools into the managed state."
   echo "  --prompt   Ask for confirmation before adopting detected tools"
   echo "  TOOL ...   Explicit tool names to adopt; otherwise adopts all unmanaged tools"

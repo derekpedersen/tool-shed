@@ -14,9 +14,9 @@ Module for the Scala 3 toolchain using Scala CLI. Scala CLI provides a REPL and 
 From the repository root:
 
 ```bash
-bash ./.tools/install.sh scala
-bash ./.tools/install.sh scala-cli
-bash ./.tools/uninstall.sh scala
+bash ./.scripts/install.sh scala
+bash ./.scripts/install.sh scala-cli
+bash ./.scripts/uninstall.sh scala
 ```
 
 Run Scala code with the `scala-cli` command:
