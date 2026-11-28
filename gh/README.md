@@ -11,8 +11,9 @@ The GitHub CLI (`gh`) lets you work with GitHub repositories, pull requests, iss
 
 ## Files
 
-- install.sh: install GitHub CLI through the central installer runtime
-- uninstall.sh: uninstall GitHub CLI through the central installer runtime
+- install.sh: install GitHub CLI directly for the gh module
+- uninstall.sh: uninstall GitHub CLI directly for the gh module
+- update.sh: update GitHub CLI using the standalone module updater
 
 ## Usage
 
@@ -21,4 +22,5 @@ From repo root:
 ```bash
 bash ./.scripts/install.sh gh
 bash ./.scripts/uninstall.sh gh
+bash gh/update.sh
 ```

@@ -8,6 +8,7 @@ Module for the Rust stable toolchain, installed and managed through the official
 - `uninstall.sh`: preserve user-managed Rust state and report that it remains installed.
 - `install.windows.ps1`: Windows PowerShell install entrypoint.
 - `uninstall.windows.ps1`: Windows PowerShell uninstall entrypoint.
+- `update.sh`: update Rust using the standalone module updater
 
 ## Usage
 
@@ -17,6 +18,7 @@ From the repository root:
 bash ./.scripts/install.sh rust
 bash ./.scripts/install.sh rustup
 bash ./.scripts/uninstall.sh rust
+bash rust/update.sh
 ```
 
 On Windows, run the module entrypoints from PowerShell:

@@ -11,8 +11,9 @@ k9s is a terminal-based Kubernetes dashboard for navigating clusters, pods, and 
 
 ## Files
 
-- install.sh: install k9s through the central installer runtime
-- uninstall.sh: uninstall k9s through the central installer runtime
+- install.sh: install k9s directly for the k9s module
+- uninstall.sh: uninstall k9s directly for the k9s module
+- update.sh: update k9s using the standalone module updater
 
 ## Usage
 
@@ -21,4 +22,5 @@ From repo root:
 ```bash
 bash ./.scripts/install.sh k9s
 bash ./.scripts/uninstall.sh k9s
+bash k9s/update.sh
 ```

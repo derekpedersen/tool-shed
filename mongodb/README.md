@@ -11,9 +11,8 @@ MongoDB is a document-oriented NoSQL database for flexible JSON-like data models
 
 ## Files
 
-- install.sh: install MongoDB through the central installer runtime
-- uninstall.sh: uninstall MongoDB through the central installer runtime
-- install.windows.ps1: PowerShell wrapper for MongoDB installation on Windows
+- update.sh: update MongoDB tooling using the standalone module updater
+- uninstall.windows.ps1: Windows PowerShell wrapper for MongoDB tooling uninstallation
 
 ## Usage
 
@@ -22,11 +21,13 @@ From repo root:
 ```bash
 bash ./.scripts/install.sh mongodb
 bash ./.scripts/uninstall.sh mongodb
+bash mongodb/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
 pwsh ./mongodb/install.windows.ps1
+pwsh ./mongodb/uninstall.windows.ps1
 ```
 

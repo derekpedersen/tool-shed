@@ -2,7 +2,22 @@
 
 Tool Shed is an opinionated, cross-platform bootstrap for shell helpers, developer tooling, and local service stacks on macOS, Debian-based Linux, and Windows.
 
-The repo has three layers: shell helpers, installer/runtime control plane, and local services.
+The repo has five implementation areas: shell helpers, shared shell support, runtime selectors, standalone tool modules, and local services.
+
+| Domain | Location | Responsibility |
+| --- | --- | --- |
+| Runtime selectors | Root `install.sh`, `list.sh`, `update.sh`, `uninstall.sh` | Choose Shell or Go and dispatch safely. |
+| Shell operations | [.scripts](.scripts) | Canonical Bash install, uninstall, update, adoption, list, and bootstrap behavior. |
+| Shared support | [.modules](.modules) | Catalog, bundle, state, platform detection, package-profile, and common primitives. |
+| Tool packages | Repo-root `<tool>/` directories | Standalone install, uninstall, update, helper, Windows wrapper, and module documentation. |
+| Compatibility | [.tools](.tools) | macOS/Linux/Windows primitives, PowerShell entrypoints, exports, and tests. |
+| Shell helpers | [.bash](.bash) | Bash helper discovery and shell-profile integration. |
+| Local services | [.services](.services) | Docker Compose infrastructure independent of tool installation state. |
+| Go runtime | [.cmd](.cmd) | Go CLI source and internal packages. |
+| Published artifacts | [.bin](.bin) | Committed prebuilt binaries and checksums. |
+| Catalog exports | [.config](.config) | Generated bundle and catalog JSON. |
+
+`AGENTS.md` is the canonical repository ownership contract for agents and maintainers.
 
 ## Quick start
 
@@ -74,9 +89,15 @@ This updates all OS/arch binaries and rewrites `.bin/tool-shed/SHA256SUMS`.
 
 | Domain | Location | Purpose |
 | --- | --- | --- |
-| Helper loft | [.bash](.bash) | Shared shell helpers and bootstrap installation for local bash workflows. |
-| Tool bench | [.tools](.tools) | Bundle resolution, OS-specific installer logic, and update/uninstall orchestration. |
-| Service yard | [.services](.services) | Local Docker Compose services such as PostgreSQL, Redis, RabbitMQ, MongoDB, Grafana, and Prometheus. |
+| Helper loft | [.bash](.bash) | Bash helper discovery and shell-profile integration. |
+| Shell operations | [.scripts](.scripts) | Canonical Bash install, uninstall, update, adoption, list, and bootstrap behavior. |
+| Shared support | [.modules](.modules) | Catalog, bundle, state, platform detection, and package-profile support. |
+| Tool packages | Repo-root `<tool>/` directories | Standalone module install, uninstall, update, helper, and documentation implementations. |
+| Compatibility bench | [.tools](.tools) | macOS/Linux/Windows primitives, PowerShell entrypoints, exports, and tests. |
+| Go runtime | [.cmd](.cmd) | Go CLI source and internal packages. |
+| Published artifacts | [.bin](.bin) | Committed prebuilt binaries and checksums. |
+| Catalog exports | [.config](.config) | Generated bundle and catalog JSON. |
+| Service yard | [.services](.services) | Local Docker Compose services independent of tool installation state. |
 
 Repo-root packages are modular. Each tool directory owns install/update/uninstall flow, while the shared runtime keeps behavior consistent across platforms.
 

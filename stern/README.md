@@ -11,8 +11,7 @@ stern tails logs from multiple Kubernetes pods and containers at the same time, 
 
 ## Files
 
-- install.sh: install stern through the central installer runtime
-- uninstall.sh: uninstall stern through the central installer runtime
+- update.sh: update stern using the standalone module updater
 
 ## Usage
 
@@ -21,4 +20,5 @@ From repo root:
 ```bash
 bash ./.scripts/install.sh stern
 bash ./.scripts/uninstall.sh stern
+bash stern/update.sh
 ```

@@ -15,7 +15,7 @@ set -euo pipefail
 MODULES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-}")" && pwd)"
 source "$MODULES_DIR/common.sh"
 source "$MODULES_DIR/state.sh"
-source "$MODULES_DIR/tool-catalog.sh"
+source "$MODULES_DIR/catalog.sh"
 
 module_platform_name() {
   case "${TOOL_SHED_OS_OVERRIDE:-$(uname -s)}" in

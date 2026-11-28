@@ -8,6 +8,7 @@ Module for the R interpreter, used for statistical computing and graphics. This 
 - `uninstall.sh`: uninstall the R runtime through the shared module runtime.
 - `install.windows.ps1`: Windows PowerShell install entrypoint.
 - `uninstall.windows.ps1`: Windows PowerShell uninstall entrypoint.
+- `update.sh`: update R using the standalone module updater
 
 ## Usage
 
@@ -17,6 +18,7 @@ From the repository root:
 bash ./.scripts/install.sh r
 bash ./.scripts/install.sh R
 bash ./.scripts/uninstall.sh r
+bash r/update.sh
 ```
 
 `r-lang` is also accepted as an alias.

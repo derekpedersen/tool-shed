@@ -12,7 +12,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-}")" && pwd)"
 MODULES_DIR="$(cd "$SCRIPT_DIR/../.modules" && pwd)"
-source "$MODULES_DIR/tool-catalog.sh"
+source "$MODULES_DIR/catalog.sh"
 
 json_escape() {
   local s="$1"

@@ -14,7 +14,7 @@ set -euo pipefail
 
 UPDATE_TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MODULES_DIR="$(cd "$UPDATE_TOOLS_DIR/../.modules" && pwd)"
-source "$MODULES_DIR/tool-catalog.sh"
+source "$MODULES_DIR/catalog.sh"
 source "$MODULES_DIR/state.sh"
 UPDATE_PLATFORM_FILE="$TOOL_CATALOG_PLATFORM"
 [[ "$UPDATE_PLATFORM_FILE" != mac ]] || UPDATE_PLATFORM_FILE=macos

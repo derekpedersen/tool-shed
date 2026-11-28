@@ -15,6 +15,7 @@ Java is a general-purpose programming language and runtime used for JVM-based ap
 - `uninstall.sh`: uninstall Java through the shared module runtime.
 - `install.windows.ps1`: Windows PowerShell install entrypoint.
 - `uninstall.windows.ps1`: Windows PowerShell uninstall entrypoint.
+- `update.sh`: update Java using the standalone module updater
 
 ## Aliases
 
@@ -41,6 +42,12 @@ On Windows, run the module entrypoints from PowerShell:
 ```powershell
 pwsh ./java/install.windows.ps1
 pwsh ./java/uninstall.windows.ps1
+```
+
+To update Java standalone:
+
+```bash
+bash java/update.sh
 ```
 
 ## Platforms

@@ -11,8 +11,9 @@ Terraform is an infrastructure-as-code tool for provisioning and managing cloud 
 
 ## Files
 
-- install.sh: install Terraform through the central installer runtime
-- uninstall.sh: uninstall Terraform through the central installer runtime
+- install.sh: install Terraform directly for the Terraform module
+- uninstall.sh: uninstall Terraform directly for the Terraform module
+- update.sh: update Terraform using the standalone module updater
 
 ## Usage
 
@@ -21,4 +22,5 @@ From repo root:
 ```bash
 bash ./.scripts/install.sh terraform
 bash ./.scripts/uninstall.sh terraform
+bash terraform/update.sh
 ```

@@ -11,8 +11,9 @@ HTTPie is a user-friendly command-line HTTP client for testing APIs and interact
 
 ## Files
 
-- install.sh: install HTTPie through the central installer runtime
-- uninstall.sh: uninstall HTTPie through the central installer runtime
+- install.sh: install HTTPie directly for the HTTPie module
+- uninstall.sh: uninstall HTTPie directly for the HTTPie module
+- update.sh: update HTTPie using the standalone module updater
 
 ## Usage
 
@@ -21,4 +22,5 @@ From repo root:
 ```bash
 bash ./.scripts/install.sh httpie
 bash ./.scripts/uninstall.sh httpie
+bash httpie/update.sh
 ```

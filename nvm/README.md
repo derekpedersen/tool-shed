@@ -11,9 +11,11 @@ nvm is a Node version manager that lets you install and switch between multiple 
 
 ## Files
 
-- install.sh: install nvm through the central installer runtime
-- uninstall.sh: uninstall nvm through the central installer runtime
+- install.sh: install nvm directly for the nvm module
+- uninstall.sh: uninstall nvm directly for the nvm module
 - install.windows.ps1: PowerShell wrapper for nvm installation on Windows
+- update.sh: update nvm using the standalone module updater
+- uninstall.windows.ps1: Windows PowerShell wrapper for nvm uninstallation
 
 ## Usage
 
@@ -22,11 +24,13 @@ From repo root:
 ```bash
 bash ./.scripts/install.sh nvm
 bash ./.scripts/uninstall.sh nvm
+bash nvm/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
 pwsh ./nvm/install.windows.ps1
+pwsh ./nvm/uninstall.windows.ps1
 ```
 

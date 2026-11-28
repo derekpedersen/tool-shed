@@ -8,6 +8,7 @@ Module for the Scala 3 toolchain using Scala CLI. Scala CLI provides a REPL and 
 - `uninstall.sh`: uninstall Scala CLI without deleting its caches.
 - `install.windows.ps1`: Windows PowerShell install entrypoint.
 - `uninstall.windows.ps1`: Windows PowerShell uninstall entrypoint.
+- `update.sh`: update Scala CLI using the standalone module updater
 
 ## Usage
 
@@ -17,6 +18,7 @@ From the repository root:
 bash ./.scripts/install.sh scala
 bash ./.scripts/install.sh scala-cli
 bash ./.scripts/uninstall.sh scala
+bash scala/update.sh
 ```
 
 Run Scala code with the `scala-cli` command:

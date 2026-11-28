@@ -11,9 +11,11 @@ GPG is a cryptography tool for signing, encrypting, and managing keys used to ve
 
 ## Files
 
-- install.sh: install GPG through the central installer runtime
-- uninstall.sh: uninstall GPG through the central installer runtime
+- install.sh: install GPG directly for the gpg module
+- uninstall.sh: uninstall GPG directly for the gpg module
 - install.windows.ps1: PowerShell wrapper for GPG installation on Windows
+- update.sh: update GPG tools using the standalone module updater
+- uninstall.windows.ps1: Windows PowerShell wrapper for GPG uninstallation
 
 ## Usage
 
@@ -22,11 +24,13 @@ From repo root:
 ```bash
 bash ./.scripts/install.sh gpg
 bash ./.scripts/uninstall.sh gpg
+bash gpg/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
 pwsh ./gpg/install.windows.ps1
+pwsh ./gpg/uninstall.windows.ps1
 ```
 

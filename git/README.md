@@ -12,9 +12,11 @@ Git is the standard version control system for tracking code changes, collaborat
 ## Files
 
 - bash.sh: shell helpers for Git workflows
-- install.sh: install Git through the central installer runtime
-- uninstall.sh: uninstall Git through the central installer runtime
+- install.sh: install Git directly for the Git module
+- uninstall.sh: uninstall Git directly for the Git module
+- update.sh: update Git using the standalone module updater
 - install.windows.ps1: PowerShell wrapper for Git installation on Windows
+- uninstall.windows.ps1: Windows PowerShell wrapper for Git uninstallation
 
 ## Usage
 
@@ -23,11 +25,13 @@ From repo root:
 ```bash
 bash ./.scripts/install.sh git
 bash ./.scripts/uninstall.sh git
+bash git/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
 pwsh ./git/install.windows.ps1
+pwsh ./git/uninstall.windows.ps1
 ```
 

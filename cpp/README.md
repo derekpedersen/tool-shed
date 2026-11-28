@@ -8,6 +8,7 @@ Module for native C and C++ compiler toolchains. It does not install CMake or Ni
 - `uninstall.sh`: uninstall the package where safely supported.
 - `install.windows.ps1`: Windows PowerShell install entrypoint.
 - `uninstall.windows.ps1`: Windows PowerShell uninstall entrypoint.
+- `update.sh`: update C/C++ tools using the standalone module updater
 
 ## Usage
 
@@ -17,6 +18,13 @@ From the repository root:
 bash ./.scripts/install.sh cpp
 bash ./.scripts/install.sh 'c++'
 bash ./.scripts/uninstall.sh cpp
+bash ./.scripts/update.sh cpp
+```
+
+To update using the standalone script:
+
+```bash
+bash cpp/update.sh
 ```
 
 On Windows, run the module entrypoints from PowerShell:

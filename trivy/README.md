@@ -11,8 +11,7 @@ Trivy is a security scanner for vulnerabilities and configuration issues in file
 
 ## Files
 
-- install.sh: install Trivy through the central installer runtime
-- uninstall.sh: uninstall Trivy through the central installer runtime
+- update.sh: update Trivy using the standalone module updater
 
 ## Usage
 
@@ -21,4 +20,5 @@ From repo root:
 ```bash
 bash ./.scripts/install.sh trivy
 bash ./.scripts/uninstall.sh trivy
+bash trivy/update.sh
 ```

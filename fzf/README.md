@@ -11,8 +11,7 @@ fzf is a fuzzy finder for the terminal that makes searching and selecting files 
 
 ## Files
 
-- install.sh: install fzf through the central installer runtime
-- uninstall.sh: uninstall fzf through the central installer runtime
+- update.sh: update fzf using the standalone module updater
 
 ## Usage
 
@@ -21,4 +20,6 @@ From repo root:
 ```bash
 bash ./.scripts/install.sh fzf
 bash ./.scripts/uninstall.sh fzf
+bash ./.scripts/update.sh fzf
+bash fzf/update.sh
 ```

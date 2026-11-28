@@ -256,7 +256,7 @@ if bash list.sh jq --adopt >/dev/null 2>&1; then exit 1; fi
 
 echo 'Testing version-probe failure falls back to installed package metadata'
 (
-  source .modules/tool-catalog.sh
+  source .modules/catalog.sh
   jq() { echo 'invalid version output'; return 1; }
   tool_package_specs() { printf 'apt\tjq\n'; }
   catalog_package_installed() { return 0; }

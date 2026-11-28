@@ -11,9 +11,11 @@ Go is a fast, statically typed language designed for command-line tooling, cloud
 
 ## Files
 
-- install.sh: install Go through the central installer runtime
-- uninstall.sh: uninstall Go through the central installer runtime
+- install.sh: install Go directly for the golang module
+- uninstall.sh: uninstall Go directly for the golang module
 - install.windows.ps1: PowerShell wrapper for Go installation on Windows
+- update.sh: update Go using the standalone module updater
+- uninstall.windows.ps1: Windows PowerShell wrapper for Go uninstallation
 
 ## Aliases
 
@@ -26,11 +28,13 @@ From repo root:
 ```bash
 bash ./.scripts/install.sh golang
 bash ./.scripts/uninstall.sh golang
+bash golang/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
 pwsh ./golang/install.windows.ps1
+pwsh ./golang/uninstall.windows.ps1
 ```
 

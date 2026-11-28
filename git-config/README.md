@@ -11,9 +11,8 @@ This module provides Git configuration helpers for standard local developer setu
 
 ## Files
 
-- install.sh: install the Git config helper through the central installer runtime
-- uninstall.sh: uninstall the Git config helper through the central installer runtime
-- install.windows.ps1: PowerShell wrapper for Git config helper installation on Windows
+- update.sh: update git configuration through the standalone module updater
+- uninstall.windows.ps1: Windows PowerShell wrapper for git configuration removal
 
 ## Usage
 
@@ -22,11 +21,13 @@ From repo root:
 ```bash
 bash ./.scripts/install.sh git-config
 bash ./.scripts/uninstall.sh git-config
+bash git-config/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
 pwsh ./git-config/install.windows.ps1
+pwsh ./git-config/uninstall.windows.ps1
 ```
 

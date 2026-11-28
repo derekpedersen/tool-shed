@@ -8,6 +8,7 @@ Module for Julia installed and managed through the official Juliaup installer. F
 - `uninstall.sh`: preserve the user-managed Juliaup installation, channels, and depot.
 - `install.windows.ps1`: Windows PowerShell install entrypoint.
 - `uninstall.windows.ps1`: Windows PowerShell uninstall entrypoint.
+- `update.sh`: update Julia using the standalone module updater
 
 ## Usage
 
@@ -17,6 +18,7 @@ From the repository root:
 bash ./.scripts/install.sh julia
 bash ./.scripts/install.sh juliaup
 bash ./.scripts/uninstall.sh julia
+bash julia/update.sh
 ```
 
 On Windows, run the module entrypoints from PowerShell:

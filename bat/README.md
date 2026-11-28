@@ -11,8 +11,9 @@ bat is a syntax-highlighted, Git-aware replacement for the shell `cat` command. 
 
 ## Files
 
-- install.sh: install bat through the central installer runtime
-- uninstall.sh: uninstall bat through the central installer runtime
+- install.sh: install bat directly for the bat module
+- uninstall.sh: uninstall bat directly for the bat module
+- update.sh: update bat using the standalone module updater
 
 ## Usage
 
@@ -21,4 +22,11 @@ From repo root:
 ```bash
 bash ./.scripts/install.sh bat
 bash ./.scripts/uninstall.sh bat
+bash ./.scripts/update.sh bat
+```
+
+Or, using the standalone updater:
+
+```bash
+bash bat/update.sh
 ```

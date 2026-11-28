@@ -15,7 +15,7 @@ SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" 2>/dev/null && pwd || pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." 2>/dev/null && pwd || pwd)"
 MODULES_DIR="$REPO_ROOT/.modules"
 
-source "$MODULES_DIR/tool-catalog.sh"
+source "$MODULES_DIR/catalog.sh"
 source "$MODULES_DIR/state.sh"
 
 usage() {

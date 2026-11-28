@@ -11,9 +11,8 @@ SSH keys provide a secure way to authenticate to remote hosts without entering a
 
 ## Files
 
-- install.sh: install the SSH key helper through the central installer runtime
-- uninstall.sh: uninstall the SSH key helper through the central installer runtime
-- install.windows.ps1: PowerShell wrapper for SSH key helper installation on Windows
+- update.sh: update SSH key tools using the standalone module updater
+- uninstall.windows.ps1: Windows PowerShell wrapper for SSH key tool uninstallation
 
 ## Usage
 
@@ -22,11 +21,13 @@ From repo root:
 ```bash
 bash ./.scripts/install.sh ssh-key
 bash ./.scripts/uninstall.sh ssh-key
+bash ssh-key/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
 pwsh ./ssh-key/install.windows.ps1
+pwsh ./ssh-key/uninstall.windows.ps1
 ```
 
