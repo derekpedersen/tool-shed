@@ -2,7 +2,7 @@
 
 Compatibility platform and Windows support for the repository's standalone tool modules.
 
-This folder contains macOS, Linux, and Windows primitives, PowerShell entrypoints, catalog/manifest export utilities, and update regression tooling. It does not contain canonical Bash install, uninstall, update, or list controllers.
+This folder contains macOS, Linux, and Windows primitives, catalog/manifest export utilities, and update regression tooling. The Windows helpers are low-level winget primitives and update support; standalone tool modules own package IDs and install/uninstall behavior. This folder does not contain canonical Bash or PowerShell operation entrypoints.
 
 Canonical shell operations live under `.scripts/`, shared catalog/state/platform support lives under `.modules/`, and each tool package lives in a repo-root directory such as `docker/`, `kubectl/`, `aws/`, `gcloud/`, or `git/`.
 
@@ -30,10 +30,7 @@ Canonical bundle names are defined in `.modules/common.sh` and intentionally lim
 
 - `macos.sh`: macOS compatibility primitives used by tool modules.
 - `linux.sh`: Linux compatibility primitives used by tool modules.
-- `windows.sh`: Windows compatibility primitives used by tool modules and PowerShell entrypoints.
-- `install.ps1` / `uninstall.ps1`: PowerShell entrypoints for Windows operations.
-- `update.ps1`: PowerShell entrypoint for the canonical shell updater.
-- `export-catalog.sh` / `export-manifest.sh`: generated catalog and manifest exports.
+- `windows.sh`: low-level winget prerequisites/helpers and Windows update support; tool modules own package IDs and install/uninstall behavior.
 - `update-test.sh`: isolated update regression tests, run by `make test-updates`.
 
 Canonical Bash operations are not implemented here:
@@ -42,3 +39,7 @@ Canonical Bash operations are not implemented here:
 - `.scripts/uninstall.sh`
 - `.scripts/update.sh`
 - `.scripts/list.sh`
+
+Root PowerShell entrypoint layout:
+
+- Root `install.ps1`, `list.ps1`, `update.ps1`, and `uninstall.ps1` are the Windows operation entrypoints.

@@ -14,6 +14,8 @@ bat is a syntax-highlighted, Git-aware replacement for the shell `cat` command. 
 - install.sh: install bat directly for the bat module
 - uninstall.sh: uninstall bat directly for the bat module
 - update.sh: update bat using the standalone module updater
+- install.ps1: install bat through the Windows root entrypoint
+- uninstall.ps1: uninstall bat through the Windows root entrypoint
 
 ## Usage
 
@@ -29,4 +31,11 @@ Or, using the standalone updater:
 
 ```bash
 bash bat/update.sh
+```
+
+On Windows PowerShell:
+
+```powershell
+.\bat\install.ps1
+.\bat\uninstall.ps1
 ```

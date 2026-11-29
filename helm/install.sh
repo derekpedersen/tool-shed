@@ -75,7 +75,15 @@ else
   elif [[ "$MODULE_PLATFORM" == linux ]]; then
     install_linux helm
   else
-    install_windows helm
+    if ! command -v winget >/dev/null 2>&1; then
+      echo "winget is required for Helm on Windows but was not found in PATH." >&2
+      exit 1
+    fi
+    if winget list --exact --id Helm.Helm >/dev/null 2>&1 || command -v helm >/dev/null 2>&1; then
+      echo "helm is already installed."
+    else
+      winget install --exact --id Helm.Helm --silent --disable-interactivity --accept-source-agreements --accept-package-agreements
+    fi
   fi
 fi
 

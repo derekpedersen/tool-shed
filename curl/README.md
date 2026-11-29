@@ -12,7 +12,7 @@ curl is a command-line tool for transferring data from or to a server using URLs
 ## Files
 
 - update.sh: update curl using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for curl uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for curl uninstallation
 
 ## Usage
 
@@ -33,7 +33,7 @@ bash curl/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./curl/install.windows.ps1
-pwsh ./curl/uninstall.windows.ps1
+pwsh ./curl/install.ps1
+pwsh ./curl/uninstall.ps1
 ```
 

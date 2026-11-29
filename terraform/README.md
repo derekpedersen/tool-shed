@@ -14,6 +14,8 @@ Terraform is an infrastructure-as-code tool for provisioning and managing cloud 
 - install.sh: install Terraform directly for the Terraform module
 - uninstall.sh: uninstall Terraform directly for the Terraform module
 - update.sh: update Terraform using the standalone module updater
+- install.ps1: install Terraform through the Windows root entrypoint
+- uninstall.ps1: uninstall Terraform through the Windows root entrypoint
 
 ## Usage
 
@@ -23,4 +25,11 @@ From repo root:
 bash ./.scripts/install.sh terraform
 bash ./.scripts/uninstall.sh terraform
 bash terraform/update.sh
+```
+
+On Windows PowerShell:
+
+```powershell
+.\terraform\install.ps1
+.\terraform\uninstall.ps1
 ```

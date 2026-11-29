@@ -20,6 +20,7 @@ build:
 		bash -n list.sh; \
 		bash -n uninstall.sh; \
 		test -f .scripts/list.sh; \
+		test -f list.ps1; \
 		test -d helm; \
 		for f in .bash/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
 		for f in .tools/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
@@ -28,6 +29,21 @@ build:
 		for f in helm/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
 		for f in */install.sh */uninstall.sh */update.sh; do \
 			if grep -Eq "\.scripts/(install|uninstall|update|list)\.sh|\.tools/(module-runtime|update-runtime|install|uninstall|update|list)\.sh" "$$f"; then echo "Central controller dependency: $$f"; exit 1; fi; \
+		done; \
+		stale_suffix=".windows"".ps1"; \
+		if grep -R -n --exclude-dir=.git --exclude-dir=.bin --include='*' "$$stale_suffix" .; then echo "Stale $${stale_suffix} wrapper reference found"; exit 1; fi; \
+		stale_install="install"".windows"".ps1"; stale_uninstall="uninstall"".windows"".ps1"; \
+		for f in */"$$stale_install" */"$$stale_uninstall"; do if [[ -e "$$f" ]]; then echo "Stale wrapper name: $$f"; exit 1; fi; done; \
+		for f in */install.ps1 */uninstall.ps1; do \
+			if [[ -f "$$f" ]]; then \
+				module=$$(dirname "$$f"); \
+				[[ -f "$$module/install.ps1" ]] || { echo "Missing $$module/install.ps1"; exit 1; }; \
+				[[ -f "$$module/uninstall.ps1" ]] || { echo "Missing $$module/uninstall.ps1"; exit 1; }; \
+			fi; \
+		done; \
+		for f in */update.sh; do \
+			module=$$(dirname "$$f"); \
+			[[ -f "$$module/update.ps1" ]] || { echo "Missing $$module/update.ps1"; exit 1; }; \
 		done; \
 		tmpdir=$$(mktemp -d); \
 		chart_tmp="$$tmpdir/chart.yaml"; \
@@ -123,7 +139,18 @@ test: test-updates
 		bash ./.scripts/uninstall.sh java --dry-run; \
 		bash ./.scripts/uninstall.sh jdk --dry-run; \
 		echo "Testing Java macOS uninstall mapping"; \
-		TOOL_SHED_OS_OVERRIDE=Darwin TOOLS_UNINSTALL_MODULE_INTERNAL=1 bash ./.scripts/uninstall.sh java --dry-run'
+		TOOL_SHED_OS_OVERRIDE=Darwin TOOLS_UNINSTALL_MODULE_INTERNAL=1 bash ./.scripts/uninstall.sh java --dry-run'; \
+		echo "Validating Windows wrapper pairs for modules with explicit Windows branches"; \
+		for module in "$$(go list ./... | grep -v /testdata/ | grep -v /vendor/)"; do \
+			if grep -q 'windows/amd64' "$$module/go.mod" && ! grep -q 'windows/arm64' "$$module/go.mod"; then \
+				echo "  - $$module: missing windows/arm64 branch"; \
+				exit 1; \
+			fi; \
+			if grep -q 'windows/arm64' "$$module/go.mod" && ! grep -q 'windows/amd64' "$$module/go.mod"; then \
+				echo "  - $$module: missing windows/amd64 branch"; \
+				exit 1; \
+			fi; \
+		done; \
 
 toolshed-build:
 	@mkdir -p $(TOOLSHED_RELEASE_DIR)
@@ -152,4 +179,17 @@ toolshed-runtime-test: toolshed-build
 		[[ "$$bootstrap_update_output" != *"Fetching shell runtime"* ]]; \
 		bootstrap_uninstall_output=$$(TOOL_SHED_BINARY=./.bin/tool-shed/tool-shed-local bash "$$tmp_root/uninstall.sh" --runtime go --backend native gh --dry-run 2>&1); \
 		[[ "$$bootstrap_uninstall_output" != *"Fetching shell runtime"* ]]; \
-		rm -rf "$$tmp_dir
+		rm -rf "$$tmp_root"; \
+
+toolshed-release: toolshed-build
+	@bash -lc 'set -euo pipefail; \
+		echo "Releasing to tool shed"; \
+		TOOL_SHED_BINARY=./.bin/tool-shed/tool-shed-local bash ./release.sh --all-targets --skip-push --skip-publish --skip-prompt; \
+		echo "Validating released files"; \
+		for target in $(TOOLSHED_RELEASE_TARGETS); do \
+			ext="tar.gz"; \
+			if [[ "$$target" == *"windows"* ]]; then ext="zip"; fi; \
+			file="tool-shed-$$target.$$ext"; \
+			if [[ ! -f "$$file" ]]; then echo "Missing file: $$file"; exit 1; fi; \
+			sha256sum --check --status <(echo "$$(cat "$$file" | sha256sum | awk '"'"'{print $1}'"'"')  $$file) || { echo "SHA256 mismatch: $$file"; exit 1; }; \
+		done'

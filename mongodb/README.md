@@ -12,7 +12,7 @@ MongoDB is a document-oriented NoSQL database for flexible JSON-like data models
 ## Files
 
 - update.sh: update MongoDB tooling using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for MongoDB tooling uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for MongoDB tooling uninstallation
 
 ## Usage
 
@@ -27,7 +27,7 @@ bash mongodb/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./mongodb/install.windows.ps1
-pwsh ./mongodb/uninstall.windows.ps1
+pwsh ./mongodb/install.ps1
+pwsh ./mongodb/uninstall.ps1
 ```
 

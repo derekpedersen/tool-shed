@@ -13,9 +13,9 @@ Node.js is a JavaScript runtime for building web apps, developer tooling, server
 
 - install.sh: install Node.js directly for the Node.js module
 - uninstall.sh: uninstall Node.js directly for the Node.js module
-- install.windows.ps1: PowerShell wrapper for Node.js installation on Windows
+- install.ps1: PowerShell wrapper for Node.js installation on Windows
 - update.sh: update Node.js using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for Node.js uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for Node.js uninstallation
 
 ## Usage
 
@@ -30,7 +30,7 @@ bash node/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./node/install.windows.ps1
-pwsh ./node/uninstall.windows.ps1
+pwsh ./node/install.ps1
+pwsh ./node/uninstall.ps1
 ```
 

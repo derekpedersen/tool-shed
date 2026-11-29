@@ -14,9 +14,9 @@ The Google Cloud SDK provides the `gcloud` command-line interface for authentica
 - bash.sh: shell helpers for Google Cloud workflows
 - install.sh: install Google Cloud SDK directly for the gcloud module
 - uninstall.sh: uninstall Google Cloud SDK directly for the gcloud module
-- install.windows.ps1: PowerShell wrapper for Google Cloud SDK installation on Windows
+- install.ps1: PowerShell wrapper for Google Cloud SDK installation on Windows
 - update.sh: update Google Cloud CLI using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for Google Cloud CLI uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for Google Cloud CLI uninstallation
 
 ## Aliases
 
@@ -41,7 +41,7 @@ bash gcloud/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./gcloud/install.windows.ps1
-pwsh ./gcloud/uninstall.windows.ps1
+pwsh ./gcloud/install.ps1
+pwsh ./gcloud/uninstall.ps1
 ```
 

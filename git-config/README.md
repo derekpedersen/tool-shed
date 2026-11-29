@@ -12,7 +12,7 @@ This module provides Git configuration helpers for standard local developer setu
 ## Files
 
 - update.sh: update git configuration through the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for git configuration removal
+- uninstall.ps1: Windows PowerShell wrapper for git configuration removal
 
 ## Usage
 
@@ -27,7 +27,7 @@ bash git-config/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./git-config/install.windows.ps1
-pwsh ./git-config/uninstall.windows.ps1
+pwsh ./git-config/install.ps1
+pwsh ./git-config/uninstall.ps1
 ```
 

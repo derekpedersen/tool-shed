@@ -12,7 +12,7 @@ yq is a command-line tool for processing YAML data, making it easier to query, t
 ## Files
 
 - update.sh: update yq using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for yq uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for yq uninstallation
 
 ## Usage
 
@@ -27,7 +27,7 @@ bash yq/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./yq/install.windows.ps1
-pwsh ./yq/uninstall.windows.ps1
+pwsh ./yq/install.ps1
+pwsh ./yq/uninstall.ps1
 ```
 

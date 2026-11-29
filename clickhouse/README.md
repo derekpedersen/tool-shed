@@ -13,9 +13,9 @@ ClickHouse is a columnar database for analytical queries, metrics, and event-dri
 
 - install.sh: install ClickHouse directly for the ClickHouse module
 - uninstall.sh: uninstall ClickHouse directly for the ClickHouse module
-- install.windows.ps1: PowerShell wrapper for ClickHouse installation on Windows
+- install.ps1: PowerShell wrapper for ClickHouse installation on Windows
 - update.sh: update ClickHouse using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for ClickHouse uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for ClickHouse uninstallation
 
 ## Usage
 
@@ -31,7 +31,7 @@ bash clickhouse/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./clickhouse/install.windows.ps1
-pwsh ./clickhouse/uninstall.windows.ps1
+pwsh ./clickhouse/install.ps1
+pwsh ./clickhouse/uninstall.ps1
 ```
 

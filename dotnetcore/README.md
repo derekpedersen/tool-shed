@@ -13,9 +13,9 @@ The .NET SDK is a cross-platform development toolkit for building and running .N
 
 - install.sh: install the .NET SDK directly for the dotnetcore module
 - uninstall.sh: uninstall the .NET SDK directly for the dotnetcore module
-- install.windows.ps1: PowerShell wrapper for .NET SDK installation on Windows
+- install.ps1: PowerShell wrapper for .NET SDK installation on Windows
 - update.sh: update .NET through the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for .NET uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for .NET uninstallation
 
 ## Aliases
 
@@ -34,8 +34,8 @@ bash ./.scripts/update.sh dotnetcore
 PowerShell (Windows):
 
 ```powershell
-pwsh ./dotnetcore/install.windows.ps1
-pwsh ./dotnetcore/uninstall.windows.ps1
+pwsh ./dotnetcore/install.ps1
+pwsh ./dotnetcore/uninstall.ps1
 ```
 
 Standalone update:

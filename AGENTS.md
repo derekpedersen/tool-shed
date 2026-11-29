@@ -15,7 +15,7 @@ This repository contains a tool shed of bash helper modules, local developer ins
 - `.scripts/`: canonical Bash operations and bootstrap helpers.
 - `.modules/`: shared catalog, state, platform, and package support.
 - `<tool>/`: standalone tool packages and module-specific documentation.
-- `.tools/`: compatibility platform primitives, PowerShell wrappers, exports, and tests.
+- `.tools/`: compatibility platform primitives, catalog/manifest exports, and tests.
 - `.bash/`: Bash helper installation and helper modules.
 - `.services/`: local Docker Compose infrastructure.
 - `.cmd/`: Go runtime source; `.bin/`: published Go artifacts; `.config/`: generated catalog exports.
@@ -58,10 +58,11 @@ Use these boundaries as the source of truth when adding or moving code:
 | Location | Owns | Must not own |
 | --- | --- | --- |
 | Root `install.sh`, `list.sh`, `update.sh`, `uninstall.sh` | Runtime selection and bootstrap dispatch to Shell or Go. | Catalog implementation, bundle expansion, state, or direct tool behavior. |
+| Root `install.ps1`, `list.ps1`, `update.ps1`, `uninstall.ps1` | Windows PowerShell routing to canonical `.scripts/` Bash operations. | Catalog implementation, bundle expansion, or direct package behavior. |
 | `.scripts/` | Canonical Bash operation implementations: install, uninstall, update, adoption, list, update runtime/download, and Shell bootstrap helpers. | OS-specific package implementations or a second copy of tool operations. |
 | `.modules/` | Minimal shared Shell support: catalog and bundle semantics, state, platform detection, common primitives, and package-profile support. | Reimplemented install/list/update/uninstall controllers or platform-only tool logic. |
 | `<tool>/` | A tool package's standalone `install.sh`, `uninstall.sh`, `update.sh`, optional `bash.sh`, Windows wrappers, and README. | Delegation back through `.scripts/` or `.tools/` operation controllers. |
-| `.tools/` | macOS/Linux/Windows compatibility primitives, PowerShell entrypoints, catalog/manifest export utilities, and update test tooling. | Canonical Bash install/list/update/uninstall controllers or duplicate runtimes. |
+| `.tools/` | macOS/Linux/Windows compatibility primitives, catalog/manifest exports, and tests. | Canonical Bash install/list/update/uninstall controllers or duplicate runtimes. |
 | `.bash/` | Bash helper discovery/loading and installation of helper integration into a user's shell profile. | Tool package installation, state, bundles, or update orchestration. |
 | `.services/` | Docker Compose local infrastructure and lifecycle scripts. | Tool catalog/state or developer-tool installation. |
 | `.cmd/` | Go CLI entrypoints and internal packages for the Go runtime. | Published binaries or Shell operation implementations. |

@@ -14,6 +14,8 @@ eza is a modern, feature-rich replacement for the standard Unix `ls` command. Of
 - install.sh: install eza directly for the eza module
 - uninstall.sh: uninstall eza directly for the eza module
 - update.sh: update eza using the standalone module updater
+- install.ps1: install eza through the Windows root entrypoint
+- uninstall.ps1: uninstall eza through the Windows root entrypoint
 
 ## Usage
 
@@ -29,4 +31,11 @@ Standalone update:
 
 ```bash
 bash eza/update.sh
+```
+
+On Windows PowerShell:
+
+```powershell
+.\eza\install.ps1
+.\eza\uninstall.ps1
 ```

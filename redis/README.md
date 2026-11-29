@@ -13,9 +13,9 @@ Redis is an in-memory data store used for caching, sessions, queues, and fast re
 
 - install.sh: install Redis directly for the Redis module
 - uninstall.sh: uninstall Redis directly for the Redis module
-- install.windows.ps1: PowerShell wrapper for Redis installation on Windows
+- install.ps1: PowerShell wrapper for Redis installation on Windows
 - update.sh: update Redis using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for Redis uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for Redis uninstallation
 
 ## Usage
 
@@ -30,7 +30,7 @@ bash redis/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./redis/install.windows.ps1
-pwsh ./redis/uninstall.windows.ps1
+pwsh ./redis/install.ps1
+pwsh ./redis/uninstall.ps1
 ```
 

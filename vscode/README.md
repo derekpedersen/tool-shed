@@ -12,7 +12,7 @@ Visual Studio Code is a lightweight but powerful code editor used for developmen
 ## Files
 
 - update.sh: update Visual Studio Code using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for Visual Studio Code uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for Visual Studio Code uninstallation
 
 ## Aliases
 
@@ -31,7 +31,7 @@ bash vscode/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./vscode/install.windows.ps1
-pwsh ./vscode/uninstall.windows.ps1
+pwsh ./vscode/install.ps1
+pwsh ./vscode/uninstall.ps1
 ```
 

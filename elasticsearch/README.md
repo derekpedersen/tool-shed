@@ -13,9 +13,9 @@ Elasticsearch is a distributed search and analytics engine commonly used for log
 
 - install.sh: install Elasticsearch directly for the Elasticsearch module
 - uninstall.sh: uninstall Elasticsearch directly for the Elasticsearch module
-- install.windows.ps1: PowerShell wrapper for Elasticsearch installation on Windows
+- install.ps1: PowerShell wrapper for Elasticsearch installation on Windows
 - update.sh: update Elasticsearch using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for Elasticsearch uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for Elasticsearch uninstallation
 
 ## Usage
 
@@ -30,8 +30,8 @@ bash ./.scripts/update.sh elasticsearch
 PowerShell (Windows):
 
 ```powershell
-pwsh ./elasticsearch/install.windows.ps1
-pwsh ./elasticsearch/uninstall.windows.ps1
+pwsh ./elasticsearch/install.ps1
+pwsh ./elasticsearch/uninstall.ps1
 ```
 
 Standalone update:

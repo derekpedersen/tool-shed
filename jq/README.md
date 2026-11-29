@@ -12,7 +12,7 @@ jq is a lightweight command-line JSON processor for filtering, formatting, and i
 ## Files
 
 - update.sh: update jq using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for jq uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for jq uninstallation
 
 ## Usage
 
@@ -27,7 +27,7 @@ bash jq/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./jq/install.windows.ps1
-pwsh ./jq/uninstall.windows.ps1
+pwsh ./jq/install.ps1
+pwsh ./jq/uninstall.ps1
 ```
 

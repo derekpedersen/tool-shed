@@ -14,6 +14,8 @@ kubeseal encrypts Kubernetes Secrets so they can be safely stored and distribute
 - install.sh: install kubeseal directly for the kubeseal module
 - uninstall.sh: uninstall kubeseal directly for the kubeseal module
 - update.sh: update kubeseal using the standalone module updater
+- install.ps1: install kubeseal through the Windows root entrypoint
+- uninstall.ps1: uninstall kubeseal through the Windows root entrypoint
 
 ## Usage
 
@@ -23,4 +25,11 @@ From repo root:
 bash ./.scripts/install.sh kubeseal
 bash ./.scripts/uninstall.sh kubeseal
 bash kubeseal/update.sh
+```
+
+On Windows PowerShell:
+
+```powershell
+.\kubeseal\install.ps1
+.\kubeseal\uninstall.ps1
 ```

@@ -14,9 +14,9 @@ The Azure CLI provides shell access to Microsoft Azure services for provisioning
 - bash.sh: shell helpers for Azure workflows
 - install.sh: install Azure CLI directly for the Azure module
 - uninstall.sh: uninstall Azure CLI directly for the Azure module
-- install.windows.ps1: PowerShell wrapper for Azure CLI installation on Windows
+- install.ps1: PowerShell wrapper for Azure CLI installation on Windows
 - update.sh: update Azure CLI using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for Azure CLI uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for Azure CLI uninstallation
 
 ## Aliases
 
@@ -41,7 +41,7 @@ bash az/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./az/install.windows.ps1
-pwsh ./az/uninstall.windows.ps1
+pwsh ./az/install.ps1
+pwsh ./az/uninstall.ps1
 ```
 

@@ -12,7 +12,7 @@ wget is a command-line utility for downloading files from the web using HTTP, HT
 ## Files
 
 - update.sh: update wget using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for wget uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for wget uninstallation
 
 ## Usage
 
@@ -27,7 +27,7 @@ bash wget/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./wget/install.windows.ps1
-pwsh ./wget/uninstall.windows.ps1
+pwsh ./wget/install.ps1
+pwsh ./wget/uninstall.ps1
 ```
 

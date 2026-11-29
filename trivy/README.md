@@ -12,6 +12,8 @@ Trivy is a security scanner for vulnerabilities and configuration issues in file
 ## Files
 
 - update.sh: update Trivy using the standalone module updater
+- install.ps1: install Trivy through the Windows root entrypoint
+- uninstall.ps1: uninstall Trivy through the Windows root entrypoint
 
 ## Usage
 
@@ -21,4 +23,11 @@ From repo root:
 bash ./.scripts/install.sh trivy
 bash ./.scripts/uninstall.sh trivy
 bash trivy/update.sh
+```
+
+On Windows PowerShell:
+
+```powershell
+.\trivy\install.ps1
+.\trivy\uninstall.ps1
 ```

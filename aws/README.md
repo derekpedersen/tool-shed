@@ -15,8 +15,8 @@ The AWS CLI lets you manage Amazon Web Services from the shell for deployment, a
 - install.sh: install AWS CLI directly for the AWS module
 - uninstall.sh: uninstall AWS CLI directly for the AWS module
 - update.sh: update AWS CLI using the standalone module updater
-- install.windows.ps1: PowerShell wrapper for AWS CLI installation on Windows
-- uninstall.windows.ps1: Windows PowerShell wrapper for AWS CLI uninstallation
+- install.ps1: PowerShell wrapper for AWS CLI installation on Windows
+- uninstall.ps1: Windows PowerShell wrapper for AWS CLI uninstallation
 
 ## Aliases
 
@@ -35,8 +35,8 @@ bash ./.scripts/update.sh aws
 PowerShell (Windows):
 
 ```powershell
-pwsh ./aws/install.windows.ps1
-pwsh ./aws/uninstall.windows.ps1
+pwsh ./aws/install.ps1
+pwsh ./aws/uninstall.ps1
 ```
 
 Standalone update:

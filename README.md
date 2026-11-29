@@ -10,7 +10,8 @@ The repo has five implementation areas: shell helpers, shared shell support, run
 | Shell operations | [.scripts](.scripts) | Canonical Bash install, uninstall, update, adoption, list, and bootstrap behavior. |
 | Shared support | [.modules](.modules) | Catalog, bundle, state, platform detection, package-profile, and common primitives. |
 | Tool packages | Repo-root `<tool>/` directories | Standalone install, uninstall, update, helper, Windows wrapper, and module documentation. |
-| Compatibility | [.tools](.tools) | macOS/Linux/Windows primitives, PowerShell entrypoints, exports, and tests. |
+| Compatibility | [.tools](.tools) | macOS/Linux/Windows primitives, exports, and tests. |
+| PowerShell entrypoints | Root `install.ps1`, `list.ps1`, `update.ps1`, `uninstall.ps1` | Windows routing to canonical Bash scripts through Bash. Standalone modules expose matching `install.ps1`, `update.ps1`, and `uninstall.ps1` wrappers where applicable. |
 | Shell helpers | [.bash](.bash) | Bash helper discovery and shell-profile integration. |
 | Local services | [.services](.services) | Docker Compose infrastructure independent of tool installation state. |
 | Go runtime | [.cmd](.cmd) | Go CLI source and internal packages. |

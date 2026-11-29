@@ -13,10 +13,10 @@ Python 3 is a general-purpose scripting language widely used for automation, dat
 
 - install.sh: install Python 3 directly for the python3 module
 - uninstall.sh: uninstall Python 3 directly for the python3 module
-- install.windows.ps1: PowerShell wrapper for Python 3 installation on Windows
+- install.ps1: PowerShell wrapper for Python 3 installation on Windows
 - pip-tools.sh: reviewable list of Python tools managed with pip
 - update.sh: update Python 3 using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for Python 3 uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for Python 3 uninstallation
 
 ## Aliases
 
@@ -35,8 +35,8 @@ bash python3/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./python3/install.windows.ps1
-pwsh ./python3/uninstall.windows.ps1
+pwsh ./python3/install.ps1
+pwsh ./python3/uninstall.ps1
 ```
 
 ## Python tool manifest

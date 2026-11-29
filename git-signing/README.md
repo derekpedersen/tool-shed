@@ -13,9 +13,9 @@ Git signing adds commit and tag verification through cryptographic keys, helping
 
 - install.sh: install the Git signing helper directly for the git-signing module
 - uninstall.sh: uninstall the Git signing helper directly for the git-signing module
-- install.windows.ps1: PowerShell wrapper for Git signing helper installation on Windows
+- install.ps1: PowerShell wrapper for Git signing helper installation on Windows
 - update.sh: update git signing tools using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for git signing uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for git signing uninstallation
 
 ## Usage
 
@@ -30,7 +30,7 @@ bash git-signing/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./git-signing/install.windows.ps1
-pwsh ./git-signing/uninstall.windows.ps1
+pwsh ./git-signing/install.ps1
+pwsh ./git-signing/uninstall.ps1
 ```
 

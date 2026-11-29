@@ -15,8 +15,8 @@ Docker packages applications and dependencies into portable containers so they r
 - install.sh: install Docker directly for the Docker module
 - uninstall.sh: uninstall Docker directly for the Docker module
 - update.sh: update Docker tools using the standalone module updater
-- install.windows.ps1: PowerShell wrapper for Docker installation on Windows
-- uninstall.windows.ps1: Windows PowerShell wrapper for Docker uninstallation
+- install.ps1: PowerShell wrapper for Docker installation on Windows
+- uninstall.ps1: Windows PowerShell wrapper for Docker uninstallation
 
 ## Usage
 
@@ -31,8 +31,8 @@ bash ./.scripts/update.sh docker
 PowerShell (Windows):
 
 ```powershell
-pwsh ./docker/install.windows.ps1
-pwsh ./docker/uninstall.windows.ps1
+pwsh ./docker/install.ps1
+pwsh ./docker/uninstall.ps1
 ```
 
 Standalone update:

@@ -14,6 +14,8 @@ ripgrep (`rg`) is a fast text-search tool for code and files, designed for devel
 - install.sh: install ripgrep directly for the ripgrep module
 - uninstall.sh: uninstall ripgrep directly for the ripgrep module
 - update.sh: update ripgrep using the standalone module updater
+- install.ps1: install ripgrep through the Windows root entrypoint
+- uninstall.ps1: uninstall ripgrep through the Windows root entrypoint
 
 ## Usage
 
@@ -23,4 +25,11 @@ From repo root:
 bash ./.scripts/update.sh rg
 bash ./.scripts/uninstall.sh rg
 bash rg/update.sh
+```
+
+On Windows PowerShell:
+
+```powershell
+.\rg\install.ps1
+.\rg\uninstall.ps1
 ```

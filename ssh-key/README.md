@@ -12,7 +12,7 @@ SSH keys provide a secure way to authenticate to remote hosts without entering a
 ## Files
 
 - update.sh: update SSH key tools using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for SSH key tool uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for SSH key tool uninstallation
 
 ## Usage
 
@@ -27,7 +27,7 @@ bash ssh-key/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./ssh-key/install.windows.ps1
-pwsh ./ssh-key/uninstall.windows.ps1
+pwsh ./ssh-key/install.ps1
+pwsh ./ssh-key/uninstall.ps1
 ```
 

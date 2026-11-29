@@ -12,7 +12,7 @@ RabbitMQ is a message broker for decoupling application components and distribut
 ## Files
 
 - update.sh: update RabbitMQ using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for RabbitMQ uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for RabbitMQ uninstallation
 
 ## Usage
 
@@ -27,7 +27,7 @@ bash rabbitmq/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./rabbitmq/install.windows.ps1
-pwsh ./rabbitmq/uninstall.windows.ps1
+pwsh ./rabbitmq/install.ps1
+pwsh ./rabbitmq/uninstall.ps1
 ```
 

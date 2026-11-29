@@ -12,7 +12,7 @@ unzip is a utility for extracting files from ZIP archives, commonly used for pac
 ## Files
 
 - update.sh: update unzip using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for unzip uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for unzip uninstallation
 
 ## Usage
 
@@ -27,7 +27,7 @@ bash unzip/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./unzip/install.windows.ps1
-pwsh ./unzip/uninstall.windows.ps1
+pwsh ./unzip/install.ps1
+pwsh ./unzip/uninstall.ps1
 ```
 

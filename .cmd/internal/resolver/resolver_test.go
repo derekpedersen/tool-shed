@@ -2,7 +2,6 @@ package resolver
 
 import (
 	"bytes"
-	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
@@ -15,7 +14,7 @@ import (
 func resolveWithShell(t *testing.T, repoRoot string, targets []string) []string {
 	t.Helper()
 
-	commonPath := filepath.Join(repoRoot, ".tools", "common.sh")
+	commonPath := filepath.Join(repoRoot, ".modules", "common.sh")
 	script := `source "$1"; shift; resolve_target_tools "$@"`
 	args := []string{"-lc", script, "_", commonPath}
 	args = append(args, targets...)
@@ -38,9 +37,6 @@ func loadManifestForTest(t *testing.T) *manifest.Manifest {
 	repoRoot, err := filepath.Abs(repoRoot)
 	if err != nil {
 		t.Fatalf("resolve repo root: %v", err)
-	}
-	if _, err := os.Stat(filepath.Join(repoRoot, ".tools", "export-manifest.sh")); err != nil {
-		t.Fatalf("missing export-manifest.sh: %v", err)
 	}
 	m, err := manifest.Load(repoRoot)
 	if err != nil {

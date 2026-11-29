@@ -12,7 +12,7 @@ MySQL is a widely used relational database engine for application data, local de
 ## Files
 
 - update.sh: update MySQL tooling using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for MySQL tooling uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for MySQL tooling uninstallation
 
 ## Usage
 
@@ -27,7 +27,7 @@ bash mysql/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./mysql/install.windows.ps1
-pwsh ./mysql/uninstall.windows.ps1
+pwsh ./mysql/install.ps1
+pwsh ./mysql/uninstall.ps1
 ```
 

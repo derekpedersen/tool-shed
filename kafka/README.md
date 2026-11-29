@@ -12,7 +12,7 @@ Apache Kafka is a distributed event streaming platform used for topics, event pi
 ## Files
 
 - update.sh: update Kafka tooling using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for Kafka tooling uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for Kafka tooling uninstallation
 
 ## Usage
 
@@ -27,7 +27,7 @@ bash kafka/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./kafka/install.windows.ps1
-pwsh ./kafka/uninstall.windows.ps1
+pwsh ./kafka/install.ps1
+pwsh ./kafka/uninstall.ps1
 ```
 

@@ -12,7 +12,7 @@ This module provides identity-focused shell patterns and local auth-related help
 ## Files
 
 - update.sh: update identity tools using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for identity tool uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for identity tool uninstallation
 
 ## Usage
 
@@ -27,7 +27,7 @@ bash identity/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./identity/install.windows.ps1
-pwsh ./identity/uninstall.windows.ps1
+pwsh ./identity/install.ps1
+pwsh ./identity/uninstall.ps1
 ```
 

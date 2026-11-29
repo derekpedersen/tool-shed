@@ -13,9 +13,9 @@ eksctl is the official CLI for creating and managing Amazon EKS clusters from th
 
 - install.sh: install eksctl directly for the eksctl module
 - uninstall.sh: uninstall eksctl directly for the eksctl module
-- install.windows.ps1: PowerShell wrapper for eksctl installation on Windows
+- install.ps1: PowerShell wrapper for eksctl installation on Windows
 - update.sh: update eksctl using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for eksctl uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for eksctl uninstallation
 
 ## Usage
 
@@ -30,8 +30,8 @@ bash ./.scripts/update.sh eksctl
 PowerShell (Windows):
 
 ```powershell
-pwsh ./eksctl/install.windows.ps1
-pwsh ./eksctl/uninstall.windows.ps1
+pwsh ./eksctl/install.ps1
+pwsh ./eksctl/uninstall.ps1
 ```
 
 Standalone update:

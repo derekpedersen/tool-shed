@@ -14,9 +14,9 @@ kubectl is the official Kubernetes command-line tool for interacting with cluste
 - bash.sh: shell helpers for kubectl workflows
 - install.sh: install kubectl directly for the kubectl module
 - uninstall.sh: uninstall kubectl directly for the kubectl module
-- install.windows.ps1: PowerShell wrapper for kubectl installation on Windows
+- install.ps1: PowerShell wrapper for kubectl installation on Windows
 - update.sh: update kubectl using the standalone module updater
-- uninstall.windows.ps1: Windows PowerShell wrapper for kubectl uninstallation
+- uninstall.ps1: Windows PowerShell wrapper for kubectl uninstallation
 
 ## Aliases
 
@@ -35,7 +35,7 @@ bash kubectl/update.sh
 PowerShell (Windows):
 
 ```powershell
-pwsh ./kubectl/install.windows.ps1
-pwsh ./kubectl/uninstall.windows.ps1
+pwsh ./kubectl/install.ps1
+pwsh ./kubectl/uninstall.ps1
 ```
 
