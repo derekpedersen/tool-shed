@@ -108,8 +108,15 @@ elif [[ "$skipped" == 0 ]]; then
       skipped=1
       ;;
     direct)
-      echo "SKIPPED: scala uses a direct installation without a standalone verified updater."
-      skipped=1
+      if [[ "$MODULE_PLATFORM" != linux && "$MODULE_PLATFORM" != mac ]]; then
+        echo "SKIPPED: scala direct updates are supported on Linux and macOS."; skipped=1
+      elif [[ "$DRY_RUN" == true ]]; then
+        echo "DRY RUN: would verify the latest Scala CLI release."; successful=1
+      else
+        arch=x86_64; [[ "$(uname -m)" != aarch64 && "$(uname -m)" != arm64 ]] || arch=aarch64
+        os=pc-linux; [[ "$MODULE_PLATFORM" != mac ]] || os=apple-darwin
+        module_github_direct_update VirtusLab/scala-cli "scala-cli-$arch-$os.gz" scala-cli "$STATE_PATH" "$STATE_VERSION" || failures=1
+      fi
       ;;
     *)
       echo "SKIPPED: unknown update source for scala."

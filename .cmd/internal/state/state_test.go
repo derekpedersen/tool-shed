@@ -86,7 +86,7 @@ func TestStateCompatibilityGoWriteShellRead(t *testing.T) {
 	if err != nil {
 		t.Fatalf("resolve repo root: %v", err)
 	}
-	stateScript := filepath.Join(repoRoot, ".tools", "state.sh")
+	stateScript := filepath.Join(repoRoot, ".modules", "state.sh")
 
 	record := ToolRecord{
 		Manager: "brew-formula",
@@ -127,7 +127,7 @@ func TestStateCompatibilityShellWriteGoRead(t *testing.T) {
 	if err != nil {
 		t.Fatalf("resolve repo root: %v", err)
 	}
-	stateScript := filepath.Join(repoRoot, ".tools", "state.sh")
+	stateScript := filepath.Join(repoRoot, ".modules", "state.sh")
 
 	cmd := exec.Command(
 		"bash", "-lc",

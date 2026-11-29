@@ -15,7 +15,6 @@ This repository contains a tool shed of bash helper modules, local developer ins
 - `.scripts/`: canonical Bash operations and bootstrap helpers.
 - `.modules/`: shared catalog, state, platform, and package support.
 - `<tool>/`: standalone tool packages and module-specific documentation.
-- `.tools/`: compatibility platform primitives, catalog/manifest exports, and tests.
 - `.bash/`: Bash helper installation and helper modules.
 - `.services/`: local Docker Compose infrastructure.
 - `.cmd/`: Go runtime source; `.bin/`: published Go artifacts; `.config/`: generated catalog exports.
@@ -59,10 +58,9 @@ Use these boundaries as the source of truth when adding or moving code:
 | --- | --- | --- |
 | Root `install.sh`, `list.sh`, `update.sh`, `uninstall.sh` | Runtime selection and bootstrap dispatch to Shell or Go. | Catalog implementation, bundle expansion, state, or direct tool behavior. |
 | Root `install.ps1`, `list.ps1`, `update.ps1`, `uninstall.ps1` | Windows PowerShell routing to canonical `.scripts/` Bash operations. | Catalog implementation, bundle expansion, or direct package behavior. |
-| `.scripts/` | Canonical Bash operation implementations: install, uninstall, update, adoption, list, update runtime/download, and Shell bootstrap helpers. | OS-specific package implementations or a second copy of tool operations. |
+| `.scripts/` | Canonical Bash operation implementations: install, uninstall, update, adoption, list, update runtime, and Shell bootstrap helpers. | OS-specific package implementations or a second copy of tool operations. |
 | `.modules/` | Minimal shared Shell support: catalog and bundle semantics, state, platform detection, common primitives, and package-profile support. | Reimplemented install/list/update/uninstall controllers or platform-only tool logic. |
-| `<tool>/` | A tool package's standalone `install.sh`, `uninstall.sh`, `update.sh`, optional `bash.sh`, Windows wrappers, and README. | Delegation back through `.scripts/` or `.tools/` operation controllers. |
-| `.tools/` | macOS/Linux/Windows compatibility primitives, catalog/manifest exports, and tests. | Canonical Bash install/list/update/uninstall controllers or duplicate runtimes. |
+| `<tool>/` | A tool package's standalone `install.sh`, `uninstall.sh`, `update.sh`, optional `bash.sh`, Windows wrappers, and README. | Delegation back through `.scripts/` operation controllers. |
 | `.bash/` | Bash helper discovery/loading and installation of helper integration into a user's shell profile. | Tool package installation, state, bundles, or update orchestration. |
 | `.services/` | Docker Compose local infrastructure and lifecycle scripts. | Tool catalog/state or developer-tool installation. |
 | `.cmd/` | Go CLI entrypoints and internal packages for the Go runtime. | Published binaries or Shell operation implementations. |
@@ -79,15 +77,14 @@ The canonical dependency direction is:
 
 - Root runtime selectors dispatch to `.scripts/` for Shell or `.cmd/` for Go.
 - `.scripts/` orchestrates operations, sources reusable `.modules/` support, and invokes standalone `<tool>/` scripts.
-- Standalone `<tool>/` scripts may source `.modules/` and compatibility platform primitives, but may not round-trip through central `.scripts/` or `.tools/` operation controllers.
-- `.tools/macos.sh`, `.tools/linux.sh`, and `.tools/windows.sh` are compatibility platform primitives, not control planes.
+- Standalone `<tool>/` scripts may source `.modules/` and compatibility platform primitives, but may not round-trip through central `.scripts/` operation controllers.
+- `<tool>/` are compatibility platform primitives, not control planes; Linux primitives belong in `.modules/platform.sh`.
 - `.services/` is independent from tool installation and update state.
 
 Anti-duplication rules:
 
 - There must be only one implementation of Bash install, uninstall, update, and list behavior: `.scripts/` owns the central Bash operations.
 - `.modules/` may hold shared functions and data, but not a second operation controller.
-- `.tools/` may have platform and PowerShell helpers, but no duplicate shell operation entrypoints or update/download runtimes.
 - Tool modules must remain usable from a repository checkout and through the repository's remote bootstrap flow.
 - Preserve canonical bundle names: `full`, `cloud`, `services`, `ai`, `software-developer`, `data-science`.
 
@@ -95,7 +92,7 @@ Adding or moving code:
 
 - Bundle, alias, catalog, state, or package-profile behavior → `.modules/`.
 - Shell operation orchestration or bootstrap behavior → `.scripts/`.
-- macOS/Linux/Windows package or removal primitives → `.tools/<platform>.sh` or the appropriate `.ps1` wrapper.
+- Windows package or removal primitives → `<tool>/`; macOS and Linux package behavior remains in tool modules and `.modules/platform.sh` remains OS/architecture primitives only.
 - Tool-specific install, uninstall, update, helper, or documentation behavior → `<tool>/`.
 - Local Compose service behavior → `.services/`.
 - Go runtime behavior → `.cmd/`; regenerate and commit matching published artifacts in `.bin/` after runtime changes.

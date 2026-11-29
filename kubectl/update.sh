@@ -108,8 +108,24 @@ elif [[ "$skipped" == 0 ]]; then
       skipped=1
       ;;
     direct)
-      echo "SKIPPED: kubectl uses a direct installation without a standalone verified updater."
-      skipped=1
+      if [[ "$MODULE_PLATFORM" != linux ]]; then
+        echo "SKIPPED: kubectl direct updates are supported only on Linux."; skipped=1
+      elif [[ "$DRY_RUN" == true ]]; then
+        echo "DRY RUN: would verify the latest kubectl Linux release."; successful=1
+      else
+        arch="$(module_linux_arch)" || failures=1
+        if [[ "$failures" == 0 ]]; then
+          command -v curl >/dev/null 2>&1 || failures=1
+          version="$(curl -fsSL https://dl.k8s.io/release/stable.txt)" || failures=1
+          module_direct_major_allowed "$STATE_VERSION" "$version" || failures=1
+          temporary="$(mktemp -d)"; trap 'rm -rf "$temporary"' EXIT
+          curl -fsSL "https://dl.k8s.io/release/$version/bin/linux/$arch/kubectl" -o "$temporary/kubectl"
+          checksum="$(curl -fsSL "https://dl.k8s.io/release/$version/bin/linux/$arch/kubectl.sha256")"
+          module_direct_checksum "$temporary/kubectl" "$checksum" || failures=1
+          chmod 0755 "$temporary/kubectl"
+          [[ "$failures" == 0 ]] && STATE_PATH="$STATE_PATH" module_direct_replace kubectl kubectl "$temporary" || failures=1
+        fi
+      fi
       ;;
     *)
       echo "SKIPPED: unknown update source for kubectl."

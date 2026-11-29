@@ -2,7 +2,7 @@
 
 This service domain contains a small local Docker Compose stack for common application dependencies. It is intentionally isolated from the tool installation runtime and uses non-standard ports so it can coexist with other local development services.
 
-The service stack is separate from developer tool installation. It does not use the tool catalog or tool state and does not belong to `.scripts/`, `.modules/`, or `.tools/` runtime ownership.
+The service stack is separate from developer tool installation. It does not use the tool catalog or tool state and does not belong to `.scripts/`, `.modules/`, runtime ownership.
 
 ## Included services
 

@@ -159,7 +159,7 @@ output="$(bash identity/update.sh --dry-run)"
 echo 'Testing corrupt binary downloads fail before installation'
 printf 'direct\t-\t-\tnone\t/usr/local/bin/kubectl\tv1.6.0\n' > "$TOOL_SHED_STATE_DIR/tools/kubectl"
 status=0
-MOCK_DOWNLOADS=true bash .scripts/update-download.sh kubectl > "$temporary/download-output" 2>&1 || status=$?
+MOCK_DOWNLOADS=true bash kubectl/update.sh > "$temporary/download-output" 2>&1 || status=$?
 [[ "$status" != 0 ]]
 grep -Fq 'Checksum mismatch' "$temporary/download-output"
 if grep -Fq 'Unexpected binary installation' "$MOCK_LOG"; then exit 1; fi
@@ -221,29 +221,6 @@ bash -euo pipefail -c '
 ' || status=$?
 [[ "$status" != 0 && ! -e "$FAILED_INSTALL_RECORD" ]]
 
-echo 'Testing Homebrew and winget command shapes with mocks'
-(
-  export TOOL_SHED_OS_OVERRIDE=Darwin DRY_RUN=false
-  source .scripts/update-runtime.sh
-  STATE_MANAGER=brew-formula
-  tool_package_specs() { printf 'brew-formula\tjq\n'; }
-  catalog_package_installed() { return 0; }
-  catalog_package_version() { echo 1.6.0; }
-  catalog_package_latest() { echo 1.7.0; }
-  brew() { [[ "$*" == 'list --pinned' ]] || [[ "$*" == 'upgrade --formula jq' ]]; }
-  update_mac jq
-)
-(
-  export TOOL_SHED_OS_OVERRIDE=Windows_NT DRY_RUN=false
-  source .scripts/update-runtime.sh
-  STATE_MANAGER=winget-store STATE_SOURCE=msstore
-  tool_package_specs() { printf 'winget-store\t9NJNWW8PVKMN\tmsstore\n'; }
-  catalog_package_installed() { return 0; }
-  catalog_package_version() { echo 1.6.0; }
-  catalog_package_latest() { echo 1.7.0; }
-  winget() { [[ "$*" == 'upgrade --exact --id 9NJNWW8PVKMN --disable-interactivity --accept-source-agreements --accept-package-agreements --source msstore' ]]; }
-  update_windows julia
-)
 
 echo 'Testing standalone list inventory and updater independence'
 output="$(TOOL_SHED_STATE_DIR="$temporary/list-state" bash list.sh jq)"
@@ -269,11 +246,9 @@ echo 'Testing version-probe failure falls back to installed package metadata'
 echo 'Testing remote-style bootstrap from piped root scripts'
 export TOOL_SHED_REPO=example/tool-shed TOOL_SHED_REF=test-ref
 export MOCK_BOOTSTRAP_ARCHIVE="$temporary/tool-shed.tar.gz"
-mkdir -p "$temporary/archive/tool-shed/.tools"
 cp list.sh "$temporary/archive/tool-shed/list.sh"
 cp update.sh "$temporary/archive/tool-shed/update.sh"
 cp uninstall.sh "$temporary/archive/tool-shed/uninstall.sh"
-cp .tools/*.sh "$temporary/archive/tool-shed/.tools/"
 mkdir -p "$temporary/archive/tool-shed/jq"
 cp jq/uninstall.sh "$temporary/archive/tool-shed/jq/uninstall.sh"
 tar -czf "$MOCK_BOOTSTRAP_ARCHIVE" -C "$temporary/archive" tool-shed

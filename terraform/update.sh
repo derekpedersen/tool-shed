@@ -108,8 +108,26 @@ elif [[ "$skipped" == 0 ]]; then
       skipped=1
       ;;
     direct)
-      echo "SKIPPED: terraform uses a direct installation without a standalone verified updater."
-      skipped=1
+      if [[ "$MODULE_PLATFORM" != linux ]]; then
+        echo "SKIPPED: terraform direct updates are supported only on Linux."; skipped=1
+      elif [[ "$DRY_RUN" == true ]]; then
+        echo "DRY RUN: would verify the latest Terraform Linux release."; successful=1
+      else
+        arch="$(module_linux_arch)" || failures=1
+        command -v curl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 && command -v unzip >/dev/null 2>&1 || failures=1
+        if [[ "$failures" == 0 ]]; then
+          metadata="$(curl -fsSL https://api.github.com/repos/hashicorp/terraform/releases/latest)" || failures=1
+          version="$(jq -er .tag_name <<< "$metadata")"; version="${version#v}"
+          module_direct_major_allowed "$STATE_VERSION" "$version" || failures=1
+          archive="terraform_${version}_linux_${arch}.zip"
+          temporary="$(mktemp -d)"; trap 'rm -rf "$temporary"' EXIT
+          curl -fsSL "https://releases.hashicorp.com/terraform/$version/$archive" -o "$temporary/$archive" || failures=1
+          checksum="$(curl -fsSL "https://releases.hashicorp.com/terraform/$version/terraform_${version}_SHA256SUMS" | awk -v file="$archive" '$2 == file {print $1; exit}')"
+          module_direct_checksum "$temporary/$archive" "$checksum" || failures=1
+          unzip -q "$temporary/$archive" -d "$temporary" || failures=1
+          [[ "$failures" == 0 ]] && STATE_PATH="$STATE_PATH" module_direct_replace terraform terraform "$temporary" || failures=1
+        fi
+      fi
       ;;
     *)
       echo "SKIPPED: unknown update source for terraform."

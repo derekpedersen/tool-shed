@@ -108,8 +108,12 @@ elif [[ "$skipped" == 0 ]]; then
       skipped=1
       ;;
     direct)
-      echo "SKIPPED: eksctl uses a direct installation without a standalone verified updater."
-      skipped=1
+      if [[ "$MODULE_PLATFORM" == linux && "$DRY_RUN" == true ]]; then
+        echo "DRY RUN: would verify the latest eksctl Linux release."; successful=1
+      elif [[ "$MODULE_PLATFORM" == linux ]]; then
+        arch="$(module_linux_arch)" || failures=1
+        [[ "$failures" == 0 ]] && module_github_direct_update eksctl-io/eksctl "eksctl_Linux_$arch.tar.gz" eksctl "$STATE_PATH" "$STATE_VERSION" || failures=1
+      else echo "SKIPPED: eksctl direct updates are supported only on Linux."; skipped=1; fi
       ;;
     *)
       echo "SKIPPED: unknown update source for eksctl."

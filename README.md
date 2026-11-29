@@ -10,7 +10,6 @@ The repo has five implementation areas: shell helpers, shared shell support, run
 | Shell operations | [.scripts](.scripts) | Canonical Bash install, uninstall, update, adoption, list, and bootstrap behavior. |
 | Shared support | [.modules](.modules) | Catalog, bundle, state, platform detection, package-profile, and common primitives. |
 | Tool packages | Repo-root `<tool>/` directories | Standalone install, uninstall, update, helper, Windows wrapper, and module documentation. |
-| Compatibility | [.tools](.tools) | macOS/Linux/Windows primitives, exports, and tests. |
 | PowerShell entrypoints | Root `install.ps1`, `list.ps1`, `update.ps1`, `uninstall.ps1` | Windows routing to canonical Bash scripts through Bash. Standalone modules expose matching `install.ps1`, `update.ps1`, and `uninstall.ps1` wrappers where applicable. |
 | Shell helpers | [.bash](.bash) | Bash helper discovery and shell-profile integration. |
 | Local services | [.services](.services) | Docker Compose infrastructure independent of tool installation state. |
@@ -35,7 +34,7 @@ Root scripts are self-contained entrypoints for day-to-day operations.
 
 > Review remote scripts before piping to Bash. Interactive uninstall prompts for installed targets; non-interactive uninstall requires explicit targets. Preview updates before applying changes. Go-runtime wrappers auto-refresh a stale cached binary once before using legacy compatibility fallback.
 
-Adopt existing installs before updates when needed; see [.tools/README.md](.tools/README.md).
+Adopt existing installs before updates before applying changes.
 
 ### Go binary compatibility matrix
 
@@ -94,7 +93,6 @@ This updates all OS/arch binaries and rewrites `.bin/tool-shed/SHA256SUMS`.
 | Shell operations | [.scripts](.scripts) | Canonical Bash install, uninstall, update, adoption, list, and bootstrap behavior. |
 | Shared support | [.modules](.modules) | Catalog, bundle, state, platform detection, and package-profile support. |
 | Tool packages | Repo-root `<tool>/` directories | Standalone module install, uninstall, update, helper, and documentation implementations. |
-| Compatibility bench | [.tools](.tools) | macOS/Linux/Windows primitives, PowerShell entrypoints, exports, and tests. |
 | Go runtime | [.cmd](.cmd) | Go CLI source and internal packages. |
 | Published artifacts | [.bin](.bin) | Committed prebuilt binaries and checksums. |
 | Catalog exports | [.config](.config) | Generated bundle and catalog JSON. |

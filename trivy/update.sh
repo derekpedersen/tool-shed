@@ -108,8 +108,13 @@ elif [[ "$skipped" == 0 ]]; then
       skipped=1
       ;;
     direct)
-      echo "SKIPPED: trivy uses a direct installation without a standalone verified updater."
-      skipped=1
+      if [[ "$MODULE_PLATFORM" == linux && "$DRY_RUN" == true ]]; then
+        echo "DRY RUN: would verify the latest trivy Linux release."; successful=1
+      elif [[ "$MODULE_PLATFORM" == linux ]]; then
+        arch="$(module_linux_arch)" || failures=1
+        [[ "$arch" == arm64 ]] && platform=ARM64 || platform=64bit
+        [[ "$failures" == 0 ]] && module_github_direct_update aquasecurity/trivy "trivy_{VERSION}_Linux-$platform.tar.gz" trivy "$STATE_PATH" "$STATE_VERSION" || failures=1
+      else echo "SKIPPED: trivy direct updates are supported only on Linux."; skipped=1; fi
       ;;
     *)
       echo "SKIPPED: unknown update source for trivy."

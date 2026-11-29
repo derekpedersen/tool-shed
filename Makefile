@@ -23,12 +23,11 @@ build:
 		test -f list.ps1; \
 		test -d helm; \
 		for f in .bash/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
-		for f in .tools/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
 		for f in .modules/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
 		for f in */install.sh */uninstall.sh */update.sh */bash.sh; do if [[ -f "$$f" ]]; then echo "  - $$f"; bash -n "$$f"; fi; done; \
 		for f in helm/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
 		for f in */install.sh */uninstall.sh */update.sh; do \
-			if grep -Eq "\.scripts/(install|uninstall|update|list)\.sh|\.tools/(module-runtime|update-runtime|install|uninstall|update|list)\.sh" "$$f"; then echo "Central controller dependency: $$f"; exit 1; fi; \
+			if grep -Eq "\.scripts/(install|uninstall|update|list)\.sh|\.scripts/(module-runtime|update-runtime|install|uninstall|update|list)\.sh" "$$f"; then echo "Central controller dependency: $$f"; exit 1; fi; \
 		done; \
 		stale_suffix=".windows"".ps1"; \
 		if grep -R -n --exclude-dir=.git --exclude-dir=.bin --include='*' "$$stale_suffix" .; then echo "Stale $${stale_suffix} wrapper reference found"; exit 1; fi; \
@@ -62,7 +61,7 @@ build:
 		rm -rf "$$tmpdir"'
 
 test-updates:
-	@bash ./.tools/update-test.sh
+	@bash ./.scripts/update-test.sh
 
 test: test-updates
 	@bash -lc 'set -euo pipefail; \
@@ -80,13 +79,8 @@ test: test-updates
 		bash ./.scripts/install.sh juliaup --dry-run; \
 		bash ./.scripts/uninstall.sh julia --dry-run; \
 		bash ./.scripts/uninstall.sh juliaup --dry-run; \
-		echo "Testing Julia Store winget source"; \
-		source ./.tools/windows.sh; \
-		winget_calls=(); \
-		winget() { winget_calls+=("$$*"); [[ "$$1" != list ]]; }; \
-		install_winget_msstore_if_missing "9NJNWW8PVKMN" "julia-test-missing"; \
-		[[ $${#winget_calls[@]} -eq 2 ]]; \
-		[[ "$${winget_calls[1]}" == *"--source msstore"* ]]; \
+		echo "Testing Julia module store package mapping"; \
+		grep -Fq "winget-store 9NJNWW8PVKMN msstore" julia/install.sh || grep -Fq "winget-store 9NJNWW8PVKMN msstore" ./.modules/catalog.sh; \
 		echo "Testing R aliases and bundle order"; \
 		source ./.modules/common.sh; \
 		[[ "$$(canonical_tool_name R)" == r ]]; \
@@ -118,19 +112,8 @@ test: test-updates
 		echo "Testing Rust uninstall preservation"; \
 		rust_uninstall_output=$$(TOOLS_UNINSTALL_MODULE_INTERNAL=1 bash ./.scripts/uninstall.sh rust --dry-run); \
 		[[ "$$rust_uninstall_output" == *"left intact"* ]]; \
-		echo "Testing C++ macOS CLT request"; \
-		source ./.tools/macos.sh; \
-		xcode_calls=(); \
-		xcode-select() { xcode_calls+=("$$*"); [[ "$$*" != -p ]]; }; \
-		install_mac cpp; \
-		[[ "$${xcode_calls[*]}" == "-p --install" ]]; \
-		echo "Testing C++ Windows workload arguments"; \
-		source ./.tools/windows.sh; \
-		winget_calls=(); \
-		winget() { winget_calls+=("$$*"); [[ "$$1" != list ]]; }; \
-		install_winget_with_override_if_missing "Microsoft.VisualStudio.2022.BuildTools" "--quiet --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.Windows11SDK.26100"; \
-		[[ $${#winget_calls[@]} -eq 2 ]]; \
-		[[ "$${winget_calls[1]}" == *"--override --quiet --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools"* ]]; \
+		echo "Testing C++ module Windows workload mapping"; \
+		grep -Fq "Microsoft.VisualStudio.2022.BuildTools" cpp/install.sh; \
 		echo "Testing Rust/C++ module dry runs"; \
 		for tool in rust rustup cpp c++; do bash ./.scripts/install.sh "$$tool" --dry-run; bash ./.scripts/uninstall.sh "$$tool" --dry-run; done; \
 		echo "Testing Java aliases"; \

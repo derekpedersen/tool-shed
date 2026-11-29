@@ -108,8 +108,37 @@ elif [[ "$skipped" == 0 ]]; then
       skipped=1
       ;;
     direct)
-      echo "SKIPPED: golang uses a direct installation without a standalone verified updater."
-      skipped=1
+      if [[ "$MODULE_PLATFORM" != linux ]]; then
+        echo "SKIPPED: golang direct updates are supported only on Linux."; skipped=1
+      elif [[ "$STATE_PATH" != /usr/local/go/bin/go ]]; then
+        echo "SKIPPED: refusing to replace unrecognized Go installation $STATE_PATH."; skipped=1
+      elif [[ "$DRY_RUN" == true ]]; then
+        echo "DRY RUN: would verify the latest Go Linux archive."; successful=1
+      else
+        arch="$(module_linux_arch)" || failures=1
+        command -v curl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || failures=1
+        if [[ "$failures" == 0 ]]; then
+          metadata="$(curl -fsSL 'https://go.dev/dl/?mode=json')" || failures=1
+          version="$(jq -er 'first(.[] | select(.stable)) | .version' <<< "$metadata")" || failures=1
+          module_direct_major_allowed "$STATE_VERSION" "$version" || failures=1
+          asset="$(jq -cer --arg version "$version" --arg arch "$arch" '.[] | select(.version == $version) | first(.files[] | select(.os == "linux" and .arch == $arch and .kind == "archive"))' <<< "$metadata")" || failures=1
+          if [[ "$failures" == 0 ]]; then
+            url="https://go.dev/dl/$(jq -er .filename <<< "$asset")"
+            checksum="$(jq -er .sha256 <<< "$asset")"
+            temporary="$(mktemp -d)"; trap 'rm -rf "$temporary"' EXIT
+            curl -fsSL "$url" -o "$temporary/go.tar.gz" || failures=1
+            module_direct_checksum "$temporary/go.tar.gz" "$checksum" || failures=1
+            if [[ "$failures" == 0 ]]; then
+              tar -xzf "$temporary/go.tar.gz" -C "$temporary"
+              [[ ! -e /usr/local/go.tool-shed-backup ]] || { echo "SKIPPED: previous Go backup exists."; skipped=1; }
+              if [[ "$skipped" == 0 ]]; then
+                if [[ "$(id -u)" == 0 ]]; then mv /usr/local/go /usr/local/go.tool-shed-backup && mv "$temporary/go" /usr/local/go || failures=1
+                else sudo -n mv /usr/local/go /usr/local/go.tool-shed-backup && sudo -n mv "$temporary/go" /usr/local/go || failures=1; fi
+              fi
+            fi
+          fi
+        fi
+      fi
       ;;
     *)
       echo "SKIPPED: unknown update source for golang."

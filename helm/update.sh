@@ -87,6 +87,25 @@ elif [[ "$MODULE_PLATFORM" == windows && "${STATE_MANAGER:-direct}" == winget ]]
   winget upgrade --exact --id "$STATE_PACKAGE" --disable-interactivity --accept-source-agreements --accept-package-agreements
 elif [[ "$MODULE_PLATFORM" == linux && "${STATE_MANAGER:-direct}" == apt ]]; then
   if [[ "$(id -u)" == 0 ]]; then apt-get install --only-upgrade -y helm; else sudo apt-get install --only-upgrade -y helm; fi
+elif [[ "$MODULE_PLATFORM" == linux && "${STATE_MANAGER:-direct}" == direct ]]; then
+  architecture=amd64
+  [[ "$(uname -m)" != aarch64 && "$(uname -m)" != arm64 ]] || architecture=arm64
+  if [[ "$DRY_RUN" == true ]]; then
+    echo "DRY RUN: would resolve and verify the latest Helm Linux release."
+  else
+    command -v curl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || { echo "curl and jq are required for Helm updates." >&2; exit 1; }
+    metadata="$(curl -fsSL https://api.github.com/repos/helm/helm/releases/latest)"
+    version="$(jq -er .tag_name <<< "$metadata")"
+    module_direct_major_allowed "$STATE_VERSION" "$version" || exit $?
+    archive="helm-$version-linux-$architecture.tar.gz"
+    url="https://get.helm.sh/$archive"
+    checksum="$(curl -fsSL "$url.sha256sum" | awk '{print $1}')"
+    temporary="$(mktemp -d)"; trap 'rm -rf "$temporary"' EXIT
+    curl -fsSL "$url" -o "$temporary/$archive"
+    module_direct_checksum "$temporary/$archive" "$checksum" || exit $?
+    tar -xzf "$temporary/$archive" -C "$temporary"
+    STATE_PATH="$STATE_PATH" module_direct_replace "$temporary/$archive" helm "$temporary/linux-$architecture"
+  fi
 else
   echo "SKIPPED: unsupported update source for helm." >&2
   exit 3
