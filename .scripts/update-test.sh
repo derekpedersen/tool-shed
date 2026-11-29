@@ -71,27 +71,27 @@ export TOOL_SHED_NO_PROMPT=1
 source .scripts/update-runtime.sh
 
 echo 'Testing read-only adoption and empty state'
-output="$(bash update.sh --dry-run)"
+output="$(bash update.sh --runtime shell --dry-run)"
 [[ "$output" == *'No managed tools recorded'* || "$output" == *'Leaving unmanaged tools alone.'* ]]
-bash update.sh --adopt jq --dry-run
+bash update.sh --runtime shell --adopt jq --dry-run
 [[ ! -e "$TOOL_SHED_STATE_DIR" ]]
 [[ ! -e "$TOOL_SHED_LOG_DIR" ]]
 [[ ! -s "$MOCK_LOG" ]]
-if bash update.sh --adopt >/dev/null 2>&1; then exit 1; fi
-if bash update.sh ../escape --dry-run >/dev/null 2>&1; then exit 1; fi
+if bash update.sh --runtime shell --adopt >/dev/null 2>&1; then exit 1; fi
+if bash update.sh --runtime shell ../escape --dry-run >/dev/null 2>&1; then exit 1; fi
 
 echo 'Testing unmanaged adoption prompt'
-output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/unmanaged-prompt-state" TOOL_SHED_LOG_DIR="$temporary/unmanaged-prompt-logs" MOCK_INSTALLED='jq' TOOL_SHED_FORCE_PROMPT=1 bash update.sh <<< 'y' 2>&1)"
+output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/unmanaged-prompt-state" TOOL_SHED_LOG_DIR="$temporary/unmanaged-prompt-logs" MOCK_INSTALLED='jq' TOOL_SHED_FORCE_PROMPT=1 bash update.sh --runtime shell <<< 'y' 2>&1)"
 [[ "$output" == *'Detected unmanaged installed tools'* ]]
 [[ "$output" == *'Adopted: jq'* ]]
 
-echo 'Testing post-update adoption prompt'
-mkdir -p "$TOOL_SHED_STATE_DIR/tools"
-printf 'apt\tjq\t-\tnone\t/usr/bin/jq\t1.6.0\n' > "$TOOL_SHED_STATE_DIR/tools/jq"
-output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/update-prompt-state" TOOL_SHED_LOG_DIR="$temporary/update-prompt-logs" MOCK_INSTALLED='jq curl' TOOL_SHED_FORCE_PROMPT=1 bash update.sh jq <<< 'y' 2>&1)"
-[[ "$output" == *'Detected unmanaged installed tools'* ]]
-[[ "$output" == *'Adopted:'* ]]
-(( $(find "$temporary/update-prompt-state/tools" -type f | wc -l | tr -d ' ') > 1 ))
+echo 'Testing explicit target update without adoption prompt'
+mkdir -p "$temporary/update-prompt-state/tools"
+printf 'apt\tjq\t-\tnone\t/usr/bin/jq\t1.6.0\n' > "$temporary/update-prompt-state/tools/jq"
+output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/update-prompt-state" TOOL_SHED_LOG_DIR="$temporary/update-prompt-logs" MOCK_INSTALLED='jq curl' TOOL_SHED_FORCE_PROMPT=1 bash update.sh --runtime shell jq <<< 'y' 2>&1)"
+[[ "$output" == *'==> jq'* ]]
+[[ "$output" == *'1 successful'* ]]
+[[ "$output" != *'Detected unmanaged installed tools'* ]]
 
 echo 'Testing install-path adoption prompt'
 output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/install-prompt-state" TOOL_SHED_LOG_DIR="$temporary/install-prompt-logs" MOCK_INSTALLED='jq' TOOL_SHED_FORCE_PROMPT=1 bash .scripts/install.sh jq --dry-run <<< 'y' 2>&1)"
@@ -99,13 +99,13 @@ output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/install-prompt-s
 [[ "$output" == *'Adopted: jq'* ]]
 
 echo 'Testing successful adoption and state metadata'
-bash update.sh --adopt jq curl
+bash update.sh --runtime shell --adopt jq curl
 tool_state_read jq
 [[ "$STATE_MANAGER" == apt && "$STATE_PACKAGE" == jq && "$STATE_VERSION" == "$MOCK_VERSION" ]]
 [[ ! -s "$MOCK_LOG" ]]
 
 echo 'Testing installed-only selection, deduplication, and one metadata refresh'
-output="$(bash update.sh cloud jq curl)"
+output="$(bash update.sh --runtime shell cloud jq curl)"
 [[ "$output" == *'Summary:'* && "$output" == *'0 failed'* ]]
 [[ "$(grep -c '^update$' "$MOCK_LOG")" == 1 ]]
 [[ "$(grep -c -- '-- curl$' "$MOCK_LOG")" == 1 ]]
@@ -117,7 +117,7 @@ output="$(bash jq/update.sh --dry-run)"
 [[ "$output" == *'Summary:'* && "$output" == *'0 failed'* ]]
 [[ "$(cksum "$TOOL_SHED_STATE_DIR/tools/jq")" == "$before" ]]
 [[ "$(wc -l < "$MOCK_LOG")" -ge 2 ]]
-output="$(bash update.sh --dry-run)"
+output="$(bash update.sh --runtime shell --dry-run)"
 [[ "$output" == *'Summary:'* && "$output" == *'0 failed'* ]]
 
 echo 'Testing missing installations and changed executable paths'
@@ -143,7 +143,7 @@ output="$(MOCK_CANDIDATE=2.0.0 bash jq/update.sh --allow-major)"
 
 echo 'Testing continuation and nonzero status after partial failures'
 status=0
-output="$(MOCK_FAIL_TOOL=curl bash update.sh curl jq)" || status=$?
+output="$(MOCK_FAIL_TOOL=curl bash update.sh --runtime shell curl jq)" || status=$?
 [[ "$status" == 1 ]]
 [[ "$output" == *'1 successful, 0 skipped, 1 failed'* ]]
 
@@ -184,7 +184,7 @@ for module in */install.sh; do
   test -f "${module%/install.sh}/update.sh"
 done
 for bundle in full cloud services ai software-developer data-science all; do
-  bash update.sh "$bundle" --dry-run > /dev/null
+  bash update.sh --runtime shell "$bundle" --dry-run > /dev/null
 done
 
 echo 'Testing every installable module across install, list, update, and uninstall'
