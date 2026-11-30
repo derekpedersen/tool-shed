@@ -11,22 +11,23 @@ unzip is a utility for extracting files from ZIP archives, commonly used for pac
 
 ## Files
 
-- install.sh: install unzip through the central installer runtime
-- uninstall.sh: uninstall unzip through the central installer runtime
-- install.windows.ps1: PowerShell wrapper for unzip installation on Windows
+- update.sh: update unzip using the standalone module updater
+- uninstall.ps1: Windows PowerShell wrapper for unzip uninstallation
 
 ## Usage
 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh unzip
-bash ./.tools/uninstall.sh unzip
+bash ./.scripts/install.sh unzip
+bash ./.scripts/uninstall.sh unzip
+bash unzip/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
-pwsh ./unzip/install.windows.ps1
+pwsh ./unzip/install.ps1
+pwsh ./unzip/uninstall.ps1
 ```
 

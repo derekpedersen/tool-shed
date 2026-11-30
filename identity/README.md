@@ -11,22 +11,23 @@ This module provides identity-focused shell patterns and local auth-related help
 
 ## Files
 
-- install.sh: install the identity helper through the central installer runtime
-- uninstall.sh: uninstall the identity helper through the central installer runtime
-- install.windows.ps1: PowerShell wrapper for identity helper installation on Windows
+- update.sh: update identity tools using the standalone module updater
+- uninstall.ps1: Windows PowerShell wrapper for identity tool uninstallation
 
 ## Usage
 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh identity
-bash ./.tools/uninstall.sh identity
+bash ./.scripts/install.sh identity
+bash ./.scripts/uninstall.sh identity
+bash identity/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
-pwsh ./identity/install.windows.ps1
+pwsh ./identity/install.ps1
+pwsh ./identity/uninstall.ps1
 ```
 

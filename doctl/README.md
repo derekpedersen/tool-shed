@@ -12,9 +12,11 @@ doctl is the DigitalOcean CLI for creating, inspecting, and managing cloud resou
 ## Files
 
 - bash.sh: shell helpers for doctl workflows
-- install.sh: install doctl through the central installer runtime
-- uninstall.sh: uninstall doctl through the central installer runtime
-- install.windows.ps1: PowerShell wrapper for doctl installation on Windows
+- install.sh: install doctl directly for the doctl module
+- uninstall.sh: uninstall doctl directly for the doctl module
+- install.ps1: PowerShell wrapper for doctl installation on Windows
+- update.sh: update doctl using the standalone module updater
+- uninstall.ps1: Windows PowerShell wrapper for doctl uninstallation
 
 ## Aliases
 
@@ -25,13 +27,16 @@ Accepted alias names: digitalocean, doks
 From repo root:
 
 ```bash
-bash ./.tools/install.sh doctl
-bash ./.tools/uninstall.sh doctl
+bash ./.scripts/install.sh doctl
+bash ./.scripts/uninstall.sh doctl
+bash ./.scripts/update.sh doctl
+bash doctl/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
-pwsh ./doctl/install.windows.ps1
+pwsh ./doctl/install.ps1
+pwsh ./doctl/uninstall.ps1
 ```
 

@@ -11,10 +11,12 @@ Python 3 is a general-purpose scripting language widely used for automation, dat
 
 ## Files
 
-- install.sh: install Python 3 through the central installer runtime
-- uninstall.sh: uninstall Python 3 through the central installer runtime
-- install.windows.ps1: PowerShell wrapper for Python 3 installation on Windows
+- install.sh: install Python 3 directly for the python3 module
+- uninstall.sh: uninstall Python 3 directly for the python3 module
+- install.ps1: PowerShell wrapper for Python 3 installation on Windows
 - pip-tools.sh: reviewable list of Python tools managed with pip
+- update.sh: update Python 3 using the standalone module updater
+- uninstall.ps1: Windows PowerShell wrapper for Python 3 uninstallation
 
 ## Aliases
 
@@ -25,14 +27,16 @@ Accepted alias names: python, python3
 From repo root:
 
 ```bash
-bash ./.tools/install.sh python3
-bash ./.tools/uninstall.sh python3
+bash ./.scripts/install.sh python3
+bash ./.scripts/uninstall.sh python3
+bash python3/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
-pwsh ./python3/install.windows.ps1
+pwsh ./python3/install.ps1
+pwsh ./python3/uninstall.ps1
 ```
 
 ## Python tool manifest

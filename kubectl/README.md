@@ -12,9 +12,11 @@ kubectl is the official Kubernetes command-line tool for interacting with cluste
 ## Files
 
 - bash.sh: shell helpers for kubectl workflows
-- install.sh: install kubectl through the central installer runtime
-- uninstall.sh: uninstall kubectl through the central installer runtime
-- install.windows.ps1: PowerShell wrapper for kubectl installation on Windows
+- install.sh: install kubectl directly for the kubectl module
+- uninstall.sh: uninstall kubectl directly for the kubectl module
+- install.ps1: PowerShell wrapper for kubectl installation on Windows
+- update.sh: update kubectl using the standalone module updater
+- uninstall.ps1: Windows PowerShell wrapper for kubectl uninstallation
 
 ## Aliases
 
@@ -25,13 +27,15 @@ Accepted alias names: kubernetes-cli
 From repo root:
 
 ```bash
-bash ./.tools/install.sh kubectl
-bash ./.tools/uninstall.sh kubectl
+bash ./.scripts/install.sh kubectl
+bash ./.scripts/uninstall.sh kubectl
+bash kubectl/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
-pwsh ./kubectl/install.windows.ps1
+pwsh ./kubectl/install.ps1
+pwsh ./kubectl/uninstall.ps1
 ```
 

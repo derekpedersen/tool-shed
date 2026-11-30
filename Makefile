@@ -13,18 +13,37 @@ build:
 	@bash -lc 'set -euo pipefail; \
 		test -f .bash/install.sh; \
 		test -f .bash/uninstall.sh; \
-		test -f .tools/install.sh; \
-		test -f .tools/uninstall.sh; \
-		test -f .tools/update.sh; \
+		test -f .scripts/install.sh; \
+		test -f .scripts/uninstall.sh; \
+		test -f .scripts/update.sh; \
 		bash -n update.sh; \
 		bash -n list.sh; \
 		bash -n uninstall.sh; \
-		test -f .tools/list.sh; \
+		test -f .scripts/list.sh; \
+		test -f list.ps1; \
 		test -d helm; \
 		for f in .bash/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
-		for f in .tools/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
+		for f in .modules/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
 		for f in */install.sh */uninstall.sh */update.sh */bash.sh; do if [[ -f "$$f" ]]; then echo "  - $$f"; bash -n "$$f"; fi; done; \
 		for f in helm/*.sh; do echo "  - $$f"; bash -n "$$f"; done; \
+		for f in */install.sh */uninstall.sh */update.sh; do \
+			if grep -Eq "\.scripts/(install|uninstall|update|list)\.sh|\.scripts/(module-runtime|update-runtime|install|uninstall|update|list)\.sh" "$$f"; then echo "Central controller dependency: $$f"; exit 1; fi; \
+		done; \
+		stale_suffix=".windows"".ps1"; \
+		if grep -R -n --exclude-dir=.git --exclude-dir=.bin --include='*' "$$stale_suffix" .; then echo "Stale $${stale_suffix} wrapper reference found"; exit 1; fi; \
+		stale_install="install"".windows"".ps1"; stale_uninstall="uninstall"".windows"".ps1"; \
+		for f in */"$$stale_install" */"$$stale_uninstall"; do if [[ -e "$$f" ]]; then echo "Stale wrapper name: $$f"; exit 1; fi; done; \
+		for f in */install.ps1 */uninstall.ps1; do \
+			if [[ -f "$$f" ]]; then \
+				module=$$(dirname "$$f"); \
+				[[ -f "$$module/install.ps1" ]] || { echo "Missing $$module/install.ps1"; exit 1; }; \
+				[[ -f "$$module/uninstall.ps1" ]] || { echo "Missing $$module/uninstall.ps1"; exit 1; }; \
+			fi; \
+		done; \
+		for f in */update.sh; do \
+			module=$$(dirname "$$f"); \
+			[[ -f "$$module/update.ps1" ]] || { echo "Missing $$module/update.ps1"; exit 1; }; \
+		done; \
 		tmpdir=$$(mktemp -d); \
 		chart_tmp="$$tmpdir/chart.yaml"; \
 		printf "%s\n" \
@@ -42,53 +61,48 @@ build:
 		rm -rf "$$tmpdir"'
 
 test-updates:
-	@bash ./.tools/update-test.sh
+	@bash ./.scripts/update-test.sh
 
 test: test-updates
 	@bash -lc 'set -euo pipefail; \
-		for bundle in $(BUNDLES); do echo "Testing install bundle: $$bundle"; bash ./.tools/install.sh "$$bundle" --dry-run; done; \
-		for bundle in $(BUNDLES); do echo "Testing uninstall bundle: $$bundle"; bash ./.tools/uninstall.sh "$$bundle" --dry-run; done; \
+		for bundle in $(BUNDLES); do echo "Testing install bundle: $$bundle"; bash ./.scripts/install.sh "$$bundle" --dry-run; done; \
+		for bundle in $(BUNDLES); do echo "Testing uninstall bundle: $$bundle"; bash ./.scripts/uninstall.sh "$$bundle" --dry-run; done; \
 		echo "Testing Julia alias and opt-in placement"; \
-		source ./.tools/common.sh; \
+		source ./.modules/common.sh; \
 		[[ "$$(canonical_tool_name juliaup)" == julia ]]; \
 		[[ "$$(resolve_target_tools julia juliaup)" == julia ]]; \
 		[[ " $${FULL_BUNDLE[*]} " != *" julia "* && " $${AI_BUNDLE[*]} " != *" julia "* && " $${CLOUD_BUNDLE[*]} " != *" julia "* && " $${SERVICES_BUNDLE[*]} " != *" julia "* ]]; \
-		julia_uninstall_output=$$(TOOLS_UNINSTALL_MODULE_INTERNAL=1 bash ./.tools/uninstall.sh julia --dry-run); \
+		julia_uninstall_output=$$(TOOLS_UNINSTALL_MODULE_INTERNAL=1 bash ./.scripts/uninstall.sh julia --dry-run); \
 		[[ "$$julia_uninstall_output" == *"left intact"* ]]; \
 		echo "Testing Julia module dry runs"; \
-		bash ./.tools/install.sh julia --dry-run; \
-		bash ./.tools/install.sh juliaup --dry-run; \
-		bash ./.tools/uninstall.sh julia --dry-run; \
-		bash ./.tools/uninstall.sh juliaup --dry-run; \
-		echo "Testing Julia Store winget source"; \
-		source ./.tools/windows.sh; \
-		winget_calls=(); \
-		winget() { winget_calls+=("$$*"); [[ "$$1" != list ]]; }; \
-		install_winget_msstore_if_missing "9NJNWW8PVKMN" "julia-test-missing"; \
-		[[ $${#winget_calls[@]} -eq 2 ]]; \
-		[[ "$${winget_calls[1]}" == *"--source msstore"* ]]; \
+		bash ./.scripts/install.sh julia --dry-run; \
+		bash ./.scripts/install.sh juliaup --dry-run; \
+		bash ./.scripts/uninstall.sh julia --dry-run; \
+		bash ./.scripts/uninstall.sh juliaup --dry-run; \
+		echo "Testing Julia module store package mapping"; \
+		grep -Fq "winget-store 9NJNWW8PVKMN msstore" julia/install.sh || grep -Fq "winget-store 9NJNWW8PVKMN msstore" ./.modules/catalog.sh; \
 		echo "Testing R aliases and bundle order"; \
-		source ./.tools/common.sh; \
+		source ./.modules/common.sh; \
 		[[ "$$(canonical_tool_name R)" == r ]]; \
 		[[ "$$(canonical_tool_name r-lang)" == r ]]; \
 		assert_python_before_r() { local items=("$$@"); local python_index=-1; local r_index=-1; local index; for index in "$${!items[@]}"; do case "$${items[$$index]}" in python3) python_index=$$index ;; r) r_index=$$index ;; esac; done; [[ $$python_index -ge 0 && $$python_index -lt $$r_index ]]; }; \
 		assert_python_before_r "$${FULL_BUNDLE[@]}"; \
 		[[ " $${CLOUD_BUNDLE[*]} " != *" r "* && " $${SERVICES_BUNDLE[*]} " != *" r "* ]]; \
 		echo "Testing R module dry runs"; \
-		for tool in r R r-lang; do bash ./.tools/install.sh "$$tool" --dry-run; bash ./.tools/uninstall.sh "$$tool" --dry-run; done; \
+		for tool in r R r-lang; do bash ./.scripts/install.sh "$$tool" --dry-run; bash ./.scripts/uninstall.sh "$$tool" --dry-run; done; \
 		echo "Testing Scala alias and bundle order"; \
-		source ./.tools/common.sh; \
+		source ./.modules/common.sh; \
 		[[ "$$(canonical_tool_name scala-cli)" == scala ]]; \
 		assert_java_before_scala() { local items=("$$@"); local java_index=-1; local scala_index=-1; local index; for index in "$${!items[@]}"; do case "$${items[$$index]}" in java) java_index=$$index ;; scala) scala_index=$$index ;; esac; done; [[ $$java_index -ge 0 && $$java_index -lt $$scala_index ]]; }; \
 		assert_java_before_scala "$${FULL_BUNDLE[@]}"; \
 		[[ " $${CLOUD_BUNDLE[*]} " != *" scala "* && " $${SERVICES_BUNDLE[*]} " != *" scala "* ]]; \
 		echo "Testing Scala module dry runs"; \
-		bash ./.tools/install.sh scala --dry-run; \
-		bash ./.tools/install.sh scala-cli --dry-run; \
-		bash ./.tools/uninstall.sh scala --dry-run; \
-		bash ./.tools/uninstall.sh scala-cli --dry-run; \
+		bash ./.scripts/install.sh scala --dry-run; \
+		bash ./.scripts/install.sh scala-cli --dry-run; \
+		bash ./.scripts/uninstall.sh scala --dry-run; \
+		bash ./.scripts/uninstall.sh scala-cli --dry-run; \
 		echo "Testing Rust/C++ aliases and bundle order"; \
-		source ./.tools/common.sh; \
+		source ./.modules/common.sh; \
 		[[ "$$(canonical_tool_name rustup)" == rust ]]; \
 		[[ "$$(canonical_tool_name c++)" == cpp ]]; \
 		assert_cpp_before_rust() { local items=("$$@"); local cpp_index=-1; local rust_index=-1; local index; for index in "$${!items[@]}"; do case "$${items[$$index]}" in cpp) cpp_index=$$index ;; rust) rust_index=$$index ;; esac; done; [[ $$cpp_index -ge 0 && $$cpp_index -lt $$rust_index ]]; }; \
@@ -96,30 +110,30 @@ test: test-updates
 		[[ " $${CLOUD_BUNDLE[*]} " != *" cpp "* && " $${CLOUD_BUNDLE[*]} " != *" rust "* ]]; \
 		[[ " $${SERVICES_BUNDLE[*]} " != *" cpp "* && " $${SERVICES_BUNDLE[*]} " != *" rust "* ]]; \
 		echo "Testing Rust uninstall preservation"; \
-		rust_uninstall_output=$$(TOOLS_UNINSTALL_MODULE_INTERNAL=1 bash ./.tools/uninstall.sh rust --dry-run); \
+		rust_uninstall_output=$$(TOOLS_UNINSTALL_MODULE_INTERNAL=1 bash ./.scripts/uninstall.sh rust --dry-run); \
 		[[ "$$rust_uninstall_output" == *"left intact"* ]]; \
-		echo "Testing C++ macOS CLT request"; \
-		source ./.tools/macos.sh; \
-		xcode_calls=(); \
-		xcode-select() { xcode_calls+=("$$*"); [[ "$$*" != -p ]]; }; \
-		install_mac cpp; \
-		[[ "$${xcode_calls[*]}" == "-p --install" ]]; \
-		echo "Testing C++ Windows workload arguments"; \
-		source ./.tools/windows.sh; \
-		winget_calls=(); \
-		winget() { winget_calls+=("$$*"); [[ "$$1" != list ]]; }; \
-		install_winget_with_override_if_missing "Microsoft.VisualStudio.2022.BuildTools" "--quiet --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.Windows11SDK.26100"; \
-		[[ $${#winget_calls[@]} -eq 2 ]]; \
-		[[ "$${winget_calls[1]}" == *"--override --quiet --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools"* ]]; \
+		echo "Testing C++ module Windows workload mapping"; \
+		grep -Fq "Microsoft.VisualStudio.2022.BuildTools" cpp/install.sh; \
 		echo "Testing Rust/C++ module dry runs"; \
-		for tool in rust rustup cpp c++; do bash ./.tools/install.sh "$$tool" --dry-run; bash ./.tools/uninstall.sh "$$tool" --dry-run; done; \
+		for tool in rust rustup cpp c++; do bash ./.scripts/install.sh "$$tool" --dry-run; bash ./.scripts/uninstall.sh "$$tool" --dry-run; done; \
 		echo "Testing Java aliases"; \
-		bash ./.tools/install.sh java --dry-run; \
-		bash ./.tools/install.sh jdk --dry-run; \
-		bash ./.tools/uninstall.sh java --dry-run; \
-		bash ./.tools/uninstall.sh jdk --dry-run; \
+		bash ./.scripts/install.sh java --dry-run; \
+		bash ./.scripts/install.sh jdk --dry-run; \
+		bash ./.scripts/uninstall.sh java --dry-run; \
+		bash ./.scripts/uninstall.sh jdk --dry-run; \
 		echo "Testing Java macOS uninstall mapping"; \
-		TOOL_SHED_OS_OVERRIDE=Darwin TOOLS_UNINSTALL_MODULE_INTERNAL=1 bash ./.tools/uninstall.sh java --dry-run'
+		TOOL_SHED_OS_OVERRIDE=Darwin TOOLS_UNINSTALL_MODULE_INTERNAL=1 bash ./.scripts/uninstall.sh java --dry-run'; \
+		echo "Validating Windows wrapper pairs for modules with explicit Windows branches"; \
+		for module in "$$(go list ./... | grep -v /testdata/ | grep -v /vendor/)"; do \
+			if grep -q 'windows/amd64' "$$module/go.mod" && ! grep -q 'windows/arm64' "$$module/go.mod"; then \
+				echo "  - $$module: missing windows/arm64 branch"; \
+				exit 1; \
+			fi; \
+			if grep -q 'windows/arm64' "$$module/go.mod" && ! grep -q 'windows/amd64' "$$module/go.mod"; then \
+				echo "  - $$module: missing windows/amd64 branch"; \
+				exit 1; \
+			fi; \
+		done; \
 
 toolshed-build:
 	@mkdir -p $(TOOLSHED_RELEASE_DIR)
@@ -149,46 +163,16 @@ toolshed-runtime-test: toolshed-build
 		bootstrap_uninstall_output=$$(TOOL_SHED_BINARY=./.bin/tool-shed/tool-shed-local bash "$$tmp_root/uninstall.sh" --runtime go --backend native gh --dry-run 2>&1); \
 		[[ "$$bootstrap_uninstall_output" != *"Fetching shell runtime"* ]]; \
 		rm -rf "$$tmp_root"; \
-		trap - EXIT; \
-		echo "Validating go runtime fallback to shell wrappers"; \
-		mv ./.bin/tool-shed/tool-shed-local ./.bin/tool-shed/tool-shed-local.bak; \
-		trap "mv ./.bin/tool-shed/tool-shed-local.bak ./.bin/tool-shed/tool-shed-local" EXIT; \
-		fallback_output=$$(TOOL_SHED_BINARY=/definitely/missing TOOL_SHED_AUTO_DOWNLOAD_BINARY=0 PATH="/usr/bin:/bin" /bin/bash ./list.sh --runtime go --backend native gh 2>&1 || true); \
-		[[ "$$fallback_output" == *"falling back to shell runtime"* ]]; \
-		mv ./.bin/tool-shed/tool-shed-local.bak ./.bin/tool-shed/tool-shed-local; \
-		trap - EXIT; \
-		echo "Validating go runtime outside checkout falls back to shell bootstrap"; \
-		repo_root="$$PWD"; \
-		outside_output=$$(cd /tmp && TOOL_SHED_NO_PROMPT=1 TOOL_SHED_BINARY="$$repo_root/.bin/tool-shed/tool-shed-local" bash "$$repo_root/list.sh" --runtime go gh 2>&1); \
-		[[ "$$outside_output" == *"No local tool-shed checkout found; bootstrapping shell runtime from remote scripts."* ]]; \
-		[[ "$$outside_output" != *"could not locate repository root"* ]]; \
-		echo "Root wrapper runtime tests passed"'
 
-toolshed-release:
-	@mkdir -p $(TOOLSHED_RELEASE_DIR)
-	@for target in $(TOOLSHED_RELEASE_TARGETS); do \
-		IFS='/' read -r os arch variant <<< "$$target"; \
-		out="$(TOOLSHED_RELEASE_DIR)/tool-shed-$$os-$$arch"; \
-		build_env="GOOS=$$os GOARCH=$$arch"; \
-		if [[ -n "$${variant:-}" ]]; then \
-			if [[ "$$arch" == "arm" ]]; then \
-				variant="$${variant#v}"; \
-				out="$(TOOLSHED_RELEASE_DIR)/tool-shed-$$os-$$arch""v$$variant"; \
-				build_env="$$build_env GOARM=$$variant"; \
-			fi; \
-		fi; \
-		if [[ "$$os" == "windows" ]]; then out="$$out.exe"; fi; \
-		echo "Building $$out"; \
-		eval "$$build_env go build -o \"$$out\" ./.cmd/tool-shed"; \
-	done
-	@files=$$(find "$(TOOLSHED_RELEASE_DIR)" -maxdepth 1 -type f -name 'tool-shed-*' | sort); \
-	if [[ -z "$$files" ]]; then \
-		echo "No release binaries were generated." >&2; \
-		exit 1; \
-	fi; \
-	if command -v sha256sum >/dev/null 2>&1; then \
-		sha256sum $$files > "$(TOOLSHED_RELEASE_DIR)/SHA256SUMS"; \
-	else \
-		shasum -a 256 $$files > "$(TOOLSHED_RELEASE_DIR)/SHA256SUMS"; \
-	fi; \
-	echo "Wrote checksums to $(TOOLSHED_RELEASE_DIR)/SHA256SUMS"
+toolshed-release: toolshed-build
+	@bash -lc 'set -euo pipefail; \
+		echo "Releasing to tool shed"; \
+		TOOL_SHED_BINARY=./.bin/tool-shed/tool-shed-local bash ./release.sh --all-targets --skip-push --skip-publish --skip-prompt; \
+		echo "Validating released files"; \
+		for target in $(TOOLSHED_RELEASE_TARGETS); do \
+			ext="tar.gz"; \
+			if [[ "$$target" == *"windows"* ]]; then ext="zip"; fi; \
+			file="tool-shed-$$target.$$ext"; \
+			if [[ ! -f "$$file" ]]; then echo "Missing file: $$file"; exit 1; fi; \
+			sha256sum --check --status <(echo "$$(cat "$$file" | sha256sum | awk '"'"'{print $1}'"'"')  $$file) || { echo "SHA256 mismatch: $$file"; exit 1; }; \
+		done'

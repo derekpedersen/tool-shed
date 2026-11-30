@@ -2,7 +2,22 @@
 
 Tool Shed is an opinionated, cross-platform bootstrap for shell helpers, developer tooling, and local service stacks on macOS, Debian-based Linux, and Windows.
 
-The repo has three layers: shell helpers, installer/runtime control plane, and local services.
+The repo has five implementation areas: shell helpers, shared shell support, runtime selectors, standalone tool modules, and local services.
+
+| Domain | Location | Responsibility |
+| --- | --- | --- |
+| Runtime selectors | Root `install.sh`, `list.sh`, `update.sh`, `uninstall.sh` | Choose Shell or Go and dispatch safely. |
+| Shell operations | [.scripts](.scripts) | Canonical Bash install, uninstall, update, adoption, list, and bootstrap behavior. |
+| Shared support | [.modules](.modules) | Catalog, bundle, state, platform detection, package-profile, and common primitives. |
+| Tool packages | Repo-root `<tool>/` directories | Standalone install, uninstall, update, helper, Windows wrapper, and module documentation. |
+| PowerShell entrypoints | Root `install.ps1`, `list.ps1`, `update.ps1`, `uninstall.ps1` | Windows routing to canonical Bash scripts through Bash. Standalone modules expose matching `install.ps1`, `update.ps1`, and `uninstall.ps1` wrappers where applicable. |
+| Shell helpers | [.bash](.bash) | Bash helper discovery and shell-profile integration. |
+| Local services | [.services](.services) | Docker Compose infrastructure independent of tool installation state. |
+| Go runtime | [.cmd](.cmd) | Go CLI source and internal packages. |
+| Published artifacts | [.bin](.bin) | Committed prebuilt binaries and checksums. |
+| Catalog exports | [.config](.config) | Generated bundle and catalog JSON. |
+
+`AGENTS.md` is the canonical repository ownership contract for agents and maintainers.
 
 ## Quick start
 
@@ -19,7 +34,7 @@ Root scripts are self-contained entrypoints for day-to-day operations.
 
 > Review remote scripts before piping to Bash. Interactive uninstall prompts for installed targets; non-interactive uninstall requires explicit targets. Preview updates before applying changes. Go-runtime wrappers auto-refresh a stale cached binary once before using legacy compatibility fallback.
 
-Adopt existing installs before updates when needed; see [.tools/README.md](.tools/README.md).
+Adopt existing installs before updates before applying changes.
 
 ### Go binary compatibility matrix
 
@@ -74,9 +89,14 @@ This updates all OS/arch binaries and rewrites `.bin/tool-shed/SHA256SUMS`.
 
 | Domain | Location | Purpose |
 | --- | --- | --- |
-| Helper loft | [.bash](.bash) | Shared shell helpers and bootstrap installation for local bash workflows. |
-| Tool bench | [.tools](.tools) | Bundle resolution, OS-specific installer logic, and update/uninstall orchestration. |
-| Service yard | [.services](.services) | Local Docker Compose services such as PostgreSQL, Redis, RabbitMQ, MongoDB, Grafana, and Prometheus. |
+| Helper loft | [.bash](.bash) | Bash helper discovery and shell-profile integration. |
+| Shell operations | [.scripts](.scripts) | Canonical Bash install, uninstall, update, adoption, list, and bootstrap behavior. |
+| Shared support | [.modules](.modules) | Catalog, bundle, state, platform detection, and package-profile support. |
+| Tool packages | Repo-root `<tool>/` directories | Standalone module install, uninstall, update, helper, and documentation implementations. |
+| Go runtime | [.cmd](.cmd) | Go CLI source and internal packages. |
+| Published artifacts | [.bin](.bin) | Committed prebuilt binaries and checksums. |
+| Catalog exports | [.config](.config) | Generated bundle and catalog JSON. |
+| Service yard | [.services](.services) | Local Docker Compose services independent of tool installation state. |
 
 Repo-root packages are modular. Each tool directory owns install/update/uninstall flow, while the shared runtime keeps behavior consistent across platforms.
 
@@ -149,5 +169,17 @@ Repo-root packages are modular. Each tool directory owns install/update/uninstal
 | [vscode](vscode) | Visual Studio Code tooling/integration. |
 | [wget](wget) | Non-interactive download utility. |
 | [yq](yq) | YAML query and transform processor. |
+
+### Standalone module wrappers
+
+Tool module directories also own their install, uninstall, and update entrypoints. They run from a checkout or can bootstrap the required `.modules/*` runtime files when piped to Bash:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/git/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/git/uninstall.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/git/update.sh | bash -s -- --dry-run
+```
+
+Piped module wrappers download a temporary repository archive and rerun the matching standalone module. No real install or update actions are performed with `--dry-run`.
 
 

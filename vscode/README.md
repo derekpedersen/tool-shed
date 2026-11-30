@@ -11,9 +11,8 @@ Visual Studio Code is a lightweight but powerful code editor used for developmen
 
 ## Files
 
-- install.sh: install VS Code through the central installer runtime
-- uninstall.sh: uninstall VS Code through the central installer runtime
-- install.windows.ps1: PowerShell wrapper for VS Code installation on Windows
+- update.sh: update Visual Studio Code using the standalone module updater
+- uninstall.ps1: Windows PowerShell wrapper for Visual Studio Code uninstallation
 
 ## Aliases
 
@@ -24,13 +23,15 @@ Accepted alias names: code
 From repo root:
 
 ```bash
-bash ./.tools/install.sh vscode
-bash ./.tools/uninstall.sh vscode
+bash ./.scripts/install.sh vscode
+bash ./.scripts/uninstall.sh vscode
+bash vscode/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
-pwsh ./vscode/install.windows.ps1
+pwsh ./vscode/install.ps1
+pwsh ./vscode/uninstall.ps1
 ```
 

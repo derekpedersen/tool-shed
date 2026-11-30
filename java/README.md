@@ -13,8 +13,9 @@ Java is a general-purpose programming language and runtime used for JVM-based ap
 
 - `install.sh`: install Java through the shared module runtime.
 - `uninstall.sh`: uninstall Java through the shared module runtime.
-- `install.windows.ps1`: Windows PowerShell install entrypoint.
-- `uninstall.windows.ps1`: Windows PowerShell uninstall entrypoint.
+- `install.ps1`: Windows PowerShell install entrypoint.
+- `uninstall.ps1`: Windows PowerShell uninstall entrypoint.
+- `update.sh`: update Java using the standalone module updater
 
 ## Aliases
 
@@ -25,22 +26,28 @@ Accepted aliases: `java`, `jdk`, `openjdk`, and `temurin`.
 From the repository root:
 
 ```bash
-bash ./.tools/install.sh java
-bash ./.tools/uninstall.sh java
+bash ./.scripts/install.sh java
+bash ./.scripts/uninstall.sh java
 ```
 
 Dry run:
 
 ```bash
-bash ./.tools/install.sh java --dry-run
-bash ./.tools/uninstall.sh java --dry-run
+bash ./.scripts/install.sh java --dry-run
+bash ./.scripts/uninstall.sh java --dry-run
 ```
 
 On Windows, run the module entrypoints from PowerShell:
 
 ```powershell
-pwsh ./java/install.windows.ps1
-pwsh ./java/uninstall.windows.ps1
+pwsh ./java/install.ps1
+pwsh ./java/uninstall.ps1
+```
+
+To update Java standalone:
+
+```bash
+bash java/update.sh
 ```
 
 ## Platforms

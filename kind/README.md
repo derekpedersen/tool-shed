@@ -11,14 +11,25 @@ kind creates local Kubernetes clusters for development and testing using contain
 
 ## Files
 
-- install.sh: install kind through the central installer runtime
-- uninstall.sh: uninstall kind through the central installer runtime
+- install.sh: install kind directly for the kind module
+- uninstall.sh: uninstall kind directly for the kind module
+- update.sh: update kind using the standalone module updater
+- install.ps1: install kind through the Windows root entrypoint
+- uninstall.ps1: uninstall kind through the Windows root entrypoint
 
 ## Usage
 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh kind
-bash ./.tools/uninstall.sh kind
+bash ./.scripts/install.sh kind
+bash ./.scripts/uninstall.sh kind
+bash kind/update.sh
+```
+
+On Windows PowerShell:
+
+```powershell
+.\kind\install.ps1
+.\kind\uninstall.ps1
 ```

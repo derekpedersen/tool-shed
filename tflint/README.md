@@ -11,14 +11,23 @@ TFLint is a Terraform linter for catching configuration issues earlier in the wo
 
 ## Files
 
-- install.sh: install TFLint through the central installer runtime
-- uninstall.sh: uninstall TFLint through the central installer runtime
+- update.sh: update TFLint using the standalone module updater
+- install.ps1: install TFLint through the Windows root entrypoint
+- uninstall.ps1: uninstall TFLint through the Windows root entrypoint
 
 ## Usage
 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh tflint
-bash ./.tools/uninstall.sh tflint
+bash ./.scripts/install.sh tflint
+bash ./.scripts/uninstall.sh tflint
+bash tflint/update.sh
+```
+
+On Windows PowerShell:
+
+```powershell
+.\tflint\install.ps1
+.\tflint\uninstall.ps1
 ```

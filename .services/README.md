@@ -2,7 +2,7 @@
 
 This service domain contains a small local Docker Compose stack for common application dependencies. It is intentionally isolated from the tool installation runtime and uses non-standard ports so it can coexist with other local development services.
 
-The service stack is a separate concern from the repo's developer tool modules. Tool installers and shared runtime logic remain in the root-level tooling layer and the [tools](tools) controller; the service stack remains under the service namespace.
+The service stack is separate from developer tool installation. It does not use the tool catalog or tool state and does not belong to `.scripts/`, `.modules/`, runtime ownership.
 
 ## Included services
 

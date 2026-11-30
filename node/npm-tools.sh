@@ -9,7 +9,7 @@
 #   repo's shared installer without maintaining a second copy.
 #
 # Notes:
-#   The canonical package list lives in .tools/common.sh. This script
+#   The canonical package list lives in .modules/common.sh. This script
 #   reads that list so manual review/install flows cannot drift from
 #   the repo's install bundle definitions.
 # ============================================================
@@ -17,7 +17,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-}")" && pwd)"
-source "$SCRIPT_DIR/../.tools/common.sh"
+source "$SCRIPT_DIR/../.modules/common.sh"
 source "$SCRIPT_DIR/packages.sh"
 
 NODE_PACKAGE_PROFILE="${NODE_PACKAGE_PROFILE:-full}"
@@ -41,7 +41,7 @@ Options:
   --full       Use the full Node tool profile.
   --help       Show this help text.
 
-The tool list is sourced from .tools/common.sh to avoid drift.
+The tool list is sourced from .modules/common.sh to avoid drift.
 EOF
 }
 

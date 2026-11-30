@@ -11,22 +11,23 @@ RabbitMQ is a message broker for decoupling application components and distribut
 
 ## Files
 
-- install.sh: install RabbitMQ through the central installer runtime
-- uninstall.sh: uninstall RabbitMQ through the central installer runtime
-- install.windows.ps1: PowerShell wrapper for RabbitMQ installation on Windows
+- update.sh: update RabbitMQ using the standalone module updater
+- uninstall.ps1: Windows PowerShell wrapper for RabbitMQ uninstallation
 
 ## Usage
 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh rabbitmq
-bash ./.tools/uninstall.sh rabbitmq
+bash ./.scripts/install.sh rabbitmq
+bash ./.scripts/uninstall.sh rabbitmq
+bash rabbitmq/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
-pwsh ./rabbitmq/install.windows.ps1
+pwsh ./rabbitmq/install.ps1
+pwsh ./rabbitmq/uninstall.ps1
 ```
 

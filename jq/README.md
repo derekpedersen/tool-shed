@@ -11,22 +11,23 @@ jq is a lightweight command-line JSON processor for filtering, formatting, and i
 
 ## Files
 
-- install.sh: install jq through the central installer runtime
-- uninstall.sh: uninstall jq through the central installer runtime
-- install.windows.ps1: PowerShell wrapper for jq installation on Windows
+- update.sh: update jq using the standalone module updater
+- uninstall.ps1: Windows PowerShell wrapper for jq uninstallation
 
 ## Usage
 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh jq
-bash ./.tools/uninstall.sh jq
+bash ./.scripts/install.sh jq
+bash ./.scripts/uninstall.sh jq
+bash jq/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
-pwsh ./jq/install.windows.ps1
+pwsh ./jq/install.ps1
+pwsh ./jq/uninstall.ps1
 ```
 

@@ -12,9 +12,11 @@ The Google Cloud SDK provides the `gcloud` command-line interface for authentica
 ## Files
 
 - bash.sh: shell helpers for Google Cloud workflows
-- install.sh: install Google Cloud SDK through the central installer runtime
-- uninstall.sh: uninstall Google Cloud SDK through the central installer runtime
-- install.windows.ps1: PowerShell wrapper for Google Cloud SDK installation on Windows
+- install.sh: install Google Cloud SDK directly for the gcloud module
+- uninstall.sh: uninstall Google Cloud SDK directly for the gcloud module
+- install.ps1: PowerShell wrapper for Google Cloud SDK installation on Windows
+- update.sh: update Google Cloud CLI using the standalone module updater
+- uninstall.ps1: Windows PowerShell wrapper for Google Cloud CLI uninstallation
 
 ## Aliases
 
@@ -25,13 +27,21 @@ Accepted alias names: google-cloud
 From repo root:
 
 ```bash
-bash ./.tools/install.sh gcloud
-bash ./.tools/uninstall.sh gcloud
+bash ./.scripts/install.sh gcloud
+bash ./.scripts/uninstall.sh gcloud
+bash ./.scripts/update.sh gcloud
+```
+
+Standalone update:
+
+```bash
+bash gcloud/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
-pwsh ./gcloud/install.windows.ps1
+pwsh ./gcloud/install.ps1
+pwsh ./gcloud/uninstall.ps1
 ```
 

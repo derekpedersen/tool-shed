@@ -11,14 +11,23 @@ stern tails logs from multiple Kubernetes pods and containers at the same time, 
 
 ## Files
 
-- install.sh: install stern through the central installer runtime
-- uninstall.sh: uninstall stern through the central installer runtime
+- update.sh: update stern using the standalone module updater
+- install.ps1: install stern through the Windows root entrypoint
+- uninstall.ps1: uninstall stern through the Windows root entrypoint
 
 ## Usage
 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh stern
-bash ./.tools/uninstall.sh stern
+bash ./.scripts/install.sh stern
+bash ./.scripts/uninstall.sh stern
+bash stern/update.sh
+```
+
+On Windows PowerShell:
+
+```powershell
+.\stern\install.ps1
+.\stern\uninstall.ps1
 ```

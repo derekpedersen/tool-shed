@@ -11,22 +11,23 @@ MySQL is a widely used relational database engine for application data, local de
 
 ## Files
 
-- install.sh: install MySQL through the central installer runtime
-- uninstall.sh: uninstall MySQL through the central installer runtime
-- install.windows.ps1: PowerShell wrapper for MySQL installation on Windows
+- update.sh: update MySQL tooling using the standalone module updater
+- uninstall.ps1: Windows PowerShell wrapper for MySQL tooling uninstallation
 
 ## Usage
 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh mysql
-bash ./.tools/uninstall.sh mysql
+bash ./.scripts/install.sh mysql
+bash ./.scripts/uninstall.sh mysql
+bash mysql/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
-pwsh ./mysql/install.windows.ps1
+pwsh ./mysql/install.ps1
+pwsh ./mysql/uninstall.ps1
 ```
 

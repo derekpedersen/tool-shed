@@ -12,22 +12,32 @@ Docker packages applications and dependencies into portable containers so they r
 ## Files
 
 - bash.sh: shell helpers for Docker workflows
-- install.sh: install Docker through the central installer runtime
-- uninstall.sh: uninstall Docker through the central installer runtime
-- install.windows.ps1: PowerShell wrapper for Docker installation on Windows
+- install.sh: install Docker directly for the Docker module
+- uninstall.sh: uninstall Docker directly for the Docker module
+- update.sh: update Docker tools using the standalone module updater
+- install.ps1: PowerShell wrapper for Docker installation on Windows
+- uninstall.ps1: Windows PowerShell wrapper for Docker uninstallation
 
 ## Usage
 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh docker
-bash ./.tools/uninstall.sh docker
+bash ./.scripts/install.sh docker
+bash ./.scripts/uninstall.sh docker
+bash ./.scripts/update.sh docker
 ```
 
 PowerShell (Windows):
 
 ```powershell
-pwsh ./docker/install.windows.ps1
+pwsh ./docker/install.ps1
+pwsh ./docker/uninstall.ps1
+```
+
+Standalone update:
+
+```bash
+bash docker/update.sh
 ```
 

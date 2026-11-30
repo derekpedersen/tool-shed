@@ -11,22 +11,26 @@ PostgreSQL is a powerful open-source relational database commonly used for appli
 
 ## Files
 
-- install.sh: install PostgreSQL through the central installer runtime
-- uninstall.sh: uninstall PostgreSQL through the central installer runtime
-- install.windows.ps1: PowerShell wrapper for PostgreSQL installation on Windows
+- install.sh: install PostgreSQL directly for the PostgreSQL module
+- uninstall.sh: uninstall PostgreSQL directly for the PostgreSQL module
+- install.ps1: PowerShell wrapper for PostgreSQL installation on Windows
+- update.sh: update PostgreSQL using the standalone module updater
+- uninstall.ps1: Windows PowerShell wrapper for PostgreSQL uninstallation
 
 ## Usage
 
 From repo root:
 
 ```bash
-bash ./.tools/install.sh postgres
-bash ./.tools/uninstall.sh postgres
+bash ./.scripts/install.sh postgres
+bash ./.scripts/uninstall.sh postgres
+bash postgres/update.sh
 ```
 
 PowerShell (Windows):
 
 ```powershell
-pwsh ./postgres/install.windows.ps1
+pwsh ./postgres/install.ps1
+pwsh ./postgres/uninstall.ps1
 ```
 
