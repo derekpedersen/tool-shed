@@ -1,15 +1,33 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -euo pipefail -c
 
-.PHONY: build test test-updates toolshed-build toolshed-runtime-test toolshed-release all
+.DEFAULT_GOAL := help
+
+.PHONY: help verify-fast smoke-updates smoke go-build-local go-runtime-smoke go-release-artifacts verify-all ci
 
 BUNDLES := full cloud services ai software-developer data-science
 TOOLSHED_RELEASE_DIR := .bin/tool-shed
 TOOLSHED_RELEASE_TARGETS := darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 linux/386 linux/arm/v5 linux/arm/v6 linux/arm/v7 linux/riscv64 windows/amd64 windows/arm64 windows/386
 
-all: build test
+help:
+	@echo "Tool Shed Make targets"
+	@echo
+	@echo "Artifact generation"
+	@echo "  make go-release-artifacts  Regenerate commit-ready Go binaries and SHA256SUMS"
+	@echo
+	@echo "Verification"
+	@echo "  make verify-fast           Fast shell/runtime structure validation"
+	@echo "  make smoke-updates         Mocked update safety tests"
+	@echo "  make smoke                 Bundle and module dry-run smoke tests"
+	@echo "  make go-runtime-smoke      Root wrapper and runtime mode smoke checks"
+	@echo "  make verify-all            Full validation suite"
+	@echo "  make ci                    CI validation suite"
 
-build:
+verify-all: verify-fast smoke go-runtime-smoke
+
+ci: verify-fast smoke go-runtime-smoke
+
+verify-fast:
 	@bash -lc 'set -euo pipefail; \
 		test -f .bash/install.sh; \
 		test -f .bash/uninstall.sh; \
@@ -60,10 +78,10 @@ build:
 		grep -Eq "^appVersion: $${expected_sha}$$" "$$chart_tmp"; \
 		rm -rf "$$tmpdir"'
 
-test-updates:
+smoke-updates:
 	@bash ./.scripts/update-test.sh
 
-test: test-updates
+smoke: smoke-updates
 	@bash -lc 'set -euo pipefail; \
 		for bundle in $(BUNDLES); do echo "Testing install bundle: $$bundle"; bash ./.scripts/install.sh "$$bundle" --dry-run; done; \
 		for bundle in $(BUNDLES); do echo "Testing uninstall bundle: $$bundle"; bash ./.scripts/uninstall.sh "$$bundle" --dry-run; done; \
@@ -135,12 +153,12 @@ test: test-updates
 			fi; \
 		done; \
 
-toolshed-build:
+go-build-local:
 	@mkdir -p $(TOOLSHED_RELEASE_DIR)
 	@go test ./.cmd/tool-shed ./.cmd/internal/catalog ./.cmd/internal/manifest ./.cmd/internal/nativebackend ./.cmd/internal/resolver ./.cmd/internal/state
 	@go build -o $(TOOLSHED_RELEASE_DIR)/tool-shed-local ./.cmd/tool-shed
 
-toolshed-runtime-test: toolshed-build
+go-runtime-smoke: go-build-local
 	@bash -lc 'set -euo pipefail; \
 		echo "Validating root wrappers in shell runtime mode"; \
 		bash ./list.sh --runtime shell --help > /dev/null; \
@@ -162,17 +180,60 @@ toolshed-runtime-test: toolshed-build
 		[[ "$$bootstrap_update_output" != *"Fetching shell runtime"* ]]; \
 		bootstrap_uninstall_output=$$(TOOL_SHED_BINARY=./.bin/tool-shed/tool-shed-local bash "$$tmp_root/uninstall.sh" --runtime go --backend native gh --dry-run 2>&1); \
 		[[ "$$bootstrap_uninstall_output" != *"Fetching shell runtime"* ]]; \
-		rm -rf "$$tmp_root"; \
+		rm -rf "$$tmp_root"'
 
-toolshed-release: toolshed-build
+go-release-artifacts: go-build-local
 	@bash -lc 'set -euo pipefail; \
-		echo "Releasing to tool shed"; \
-		TOOL_SHED_BINARY=./.bin/tool-shed/tool-shed-local bash ./release.sh --all-targets --skip-push --skip-publish --skip-prompt; \
-		echo "Validating released files"; \
+		echo "Building cross-platform tool-shed binaries"; \
 		for target in $(TOOLSHED_RELEASE_TARGETS); do \
-			ext="tar.gz"; \
-			if [[ "$$target" == *"windows"* ]]; then ext="zip"; fi; \
-			file="tool-shed-$$target.$$ext"; \
-			if [[ ! -f "$$file" ]]; then echo "Missing file: $$file"; exit 1; fi; \
-			sha256sum --check --status <(echo "$$(cat "$$file" | sha256sum | awk '"'"'{print $1}'"'"')  $$file) || { echo "SHA256 mismatch: $$file"; exit 1; }; \
-		done'
+			goos="$${target%%/*}"; \
+			variant="$${target#*/}"; \
+			goarch="$$variant"; \
+			goarm=""; \
+			suffix="$$variant"; \
+			case "$$variant" in \
+				arm/v5) goarch="arm"; goarm="5"; suffix="armv5" ;; \
+				arm/v6) goarch="arm"; goarm="6"; suffix="armv6" ;; \
+				arm/v7) goarch="arm"; goarm="7"; suffix="armv7" ;; \
+			esac; \
+			output="$(TOOLSHED_RELEASE_DIR)/tool-shed-$$goos-$$suffix"; \
+			if [[ "$$goos" == "windows" ]]; then output="$$output.exe"; fi; \
+			echo "  - $$output"; \
+			if [[ "$$goarch" == "arm" && -n "$$goarm" ]]; then \
+				GOOS="$$goos" GOARCH="$$goarch" GOARM="$$goarm" go build -o "$$output" ./.cmd/tool-shed; \
+			else \
+				GOOS="$$goos" GOARCH="$$goarch" go build -o "$$output" ./.cmd/tool-shed; \
+			fi; \
+		done; \
+		echo "Regenerating checksums"; \
+		sha_tool=(); \
+		if command -v sha256sum >/dev/null 2>&1; then \
+			sha_tool=(sha256sum); \
+		elif command -v shasum >/dev/null 2>&1; then \
+			sha_tool=(shasum -a 256); \
+		else \
+			echo "Missing checksum tool: expected sha256sum or shasum"; \
+			exit 1; \
+		fi; \
+		checksum_file="$(TOOLSHED_RELEASE_DIR)/SHA256SUMS"; \
+		: > "$$checksum_file"; \
+		files=( \
+			"$(TOOLSHED_RELEASE_DIR)/tool-shed-darwin-amd64" \
+			"$(TOOLSHED_RELEASE_DIR)/tool-shed-darwin-arm64" \
+			"$(TOOLSHED_RELEASE_DIR)/tool-shed-linux-386" \
+			"$(TOOLSHED_RELEASE_DIR)/tool-shed-linux-amd64" \
+			"$(TOOLSHED_RELEASE_DIR)/tool-shed-linux-arm64" \
+			"$(TOOLSHED_RELEASE_DIR)/tool-shed-linux-armv5" \
+			"$(TOOLSHED_RELEASE_DIR)/tool-shed-linux-armv6" \
+			"$(TOOLSHED_RELEASE_DIR)/tool-shed-linux-armv7" \
+			"$(TOOLSHED_RELEASE_DIR)/tool-shed-linux-riscv64" \
+			"$(TOOLSHED_RELEASE_DIR)/tool-shed-local" \
+			"$(TOOLSHED_RELEASE_DIR)/tool-shed-windows-386.exe" \
+			"$(TOOLSHED_RELEASE_DIR)/tool-shed-windows-amd64.exe" \
+			"$(TOOLSHED_RELEASE_DIR)/tool-shed-windows-arm64.exe" \
+		); \
+		for file in "$${files[@]}"; do \
+			[[ -f "$$file" ]] || { echo "Missing file: $$file"; exit 1; }; \
+			"$${sha_tool[@]}" "$$file" >> "$$checksum_file"; \
+		done; \
+		echo "Wrote $$checksum_file"'

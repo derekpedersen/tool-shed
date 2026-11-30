@@ -78,7 +78,7 @@ Release verification uses SHA256 checksums in `.bin/tool-shed/SHA256SUMS`.
 When changing Go runtime behavior in `.cmd/tool-shed` (or other Go CLI code), regenerate and commit prebuilt artifacts before merging so curl/bootstrap users pick up the same behavior:
 
 ```bash
-make toolshed-release
+make go-release-artifacts
 git add .bin/tool-shed
 git commit -m "release: refresh tool-shed binaries"
 ```

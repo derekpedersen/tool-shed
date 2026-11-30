@@ -22,7 +22,7 @@ pipeline {
                     sh '''
                         #!/usr/bin/env bash
                         set -euo pipefail
-                        make build
+                        make verify-fast
                     '''
                 }
             }
@@ -35,7 +35,7 @@ pipeline {
                         #!/usr/bin/env bash
                         set -euo pipefail
                         if command -v go >/dev/null 2>&1; then
-                            make toolshed-runtime-test
+                            make go-runtime-smoke
                         else
                             echo "Go is not installed on this Jenkins agent; running shell-runtime smoke checks only."
                             bash ./list.sh --runtime shell > /dev/null
