@@ -78,27 +78,7 @@ confirm() {
 }
 
 prompt_adopt_unmanaged_tools() {
-  local tool
-  local -a unmanaged=()
-
-  while IFS= read -r tool; do
-    [[ -n "$tool" ]] || continue
-    [[ "$tool" == "TOOL" ]] && continue
-    unmanaged+=("$tool")
-  done < <(bash "$REPO_ROOT/.scripts/list.sh" 2>/dev/null | awk '$3 == "unmanaged" {print $1}')
-
-  if (( ${#unmanaged[@]} == 0 )); then
-    return 0
-  fi
-
-  if [[ "$HAS_TTY" != true && "${TOOL_SHED_FORCE_PROMPT:-0}" != "1" ]]; then
-    return 0
-  fi
-
-  echo "Detected unmanaged installed tools: ${unmanaged[*]}." > /dev/tty
-  if confirm "Adopt them as managed now?" "n"; then
-    bash "$REPO_ROOT/.scripts/update.sh" --adopt "${unmanaged[@]}"
-  fi
+  bash "$REPO_ROOT/.scripts/adopt.sh" --prompt
 }
 
 pick_tools_target() {

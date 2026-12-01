@@ -13,6 +13,11 @@ set -euo pipefail
 # ============================================================
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+MODULES_DIR="$REPO_ROOT/.modules"
+
+source "$MODULES_DIR/catalog.sh"
+source "$MODULES_DIR/state.sh"
 
 list_mode=false
 adopt_mode=false
@@ -29,9 +34,6 @@ if [[ "$list_mode" == true ]]; then
   [[ "$adopt_mode" != true ]] || { echo "--list cannot be combined with --adopt." >&2; exit 2; }
   exec bash "$SCRIPT_DIR/list.sh" "${list_args[@]}"
 fi
-
-source "$SCRIPT_DIR/update-runtime.sh"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 usage() {
   local bundle_pattern
