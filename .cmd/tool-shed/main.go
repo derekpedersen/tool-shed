@@ -24,8 +24,13 @@ var commandScripts = map[string]string{
 	"list":      "list.sh",
 }
 
+var errHelpRequested = errors.New("help requested")
+
 func main() {
 	if err := run(os.Args[1:]); err != nil {
+		if errors.Is(err, errHelpRequested) {
+			os.Exit(0)
+		}
 		var exitErr *exec.ExitError
 		if errors.As(err, &exitErr) {
 			os.Exit(exitErr.ExitCode())
@@ -144,15 +149,104 @@ parseCommand:
 func usageError(detail string) error {
 	if detail != "" {
 		fmt.Fprintln(os.Stderr, detail)
+		fmt.Fprintln(os.Stderr)
 	}
-	fmt.Fprintln(os.Stderr, "Usage: tool-shed [--runtime shell|go] [--backend shell|native] [install|update|uninstall|list] [args...]")
+	fmt.Fprintln(os.Stderr, "Usage:")
+	fmt.Fprintln(os.Stderr, "  tool-shed [--runtime shell|go] [--backend shell|native] <command> [args...]")
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Commands:")
+	fmt.Fprintln(os.Stderr, "  install    Install selected bundles/tools")
+	fmt.Fprintln(os.Stderr, "  update     Update managed tools")
+	fmt.Fprintln(os.Stderr, "  uninstall  Remove selected managed tools")
+	fmt.Fprintln(os.Stderr, "  list       Show installed/managed inventory")
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Examples:")
+	fmt.Fprintln(os.Stderr, "  tool-shed install full --dry-run")
+	fmt.Fprintln(os.Stderr, "  tool-shed --runtime go --backend native list cloud")
+	fmt.Fprintln(os.Stderr, "  TOOL_SHED_NO_PROMPT=1 tool-shed uninstall cloud --dry-run")
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Environment:")
+	fmt.Fprintln(os.Stderr, "  TOOL_SHED_RUNTIME      Default runtime when --runtime is not provided")
+	fmt.Fprintln(os.Stderr, "  TOOL_SHED_BACKEND      Default backend when --backend is not provided")
+	fmt.Fprintln(os.Stderr, "  TOOL_SHED_NO_PROMPT=1  Disable interactive prompts in shell runtime")
+
+	if detail == "" {
+		return errHelpRequested
+	}
 	return errors.New("invalid arguments")
+}
+
+func commandUsageError(command string) error {
+	switch command {
+	case "install":
+		fmt.Fprintln(os.Stderr, "Usage:")
+		fmt.Fprintln(os.Stderr, "  tool-shed install [BUNDLE|TOOL ...] [options]")
+		fmt.Fprintln(os.Stderr)
+		fmt.Fprintln(os.Stderr, "Delegates to install.sh passthrough options such as:")
+		fmt.Fprintln(os.Stderr, "  --dry-run, -n       Preview changes without installing")
+		fmt.Fprintln(os.Stderr, "  --verbose, -v       Stream command output from current operation")
+		fmt.Fprintln(os.Stderr, "  --color MODE        Color output: auto|always|never")
+		fmt.Fprintln(os.Stderr, "  --progress MODE     Progress display: auto|on|off")
+		fmt.Fprintln(os.Stderr, "Examples:")
+		fmt.Fprintln(os.Stderr, "  tool-shed install full --dry-run")
+		fmt.Fprintln(os.Stderr, "  tool-shed install cloud")
+	case "update":
+		fmt.Fprintln(os.Stderr, "Usage:")
+		fmt.Fprintln(os.Stderr, "  tool-shed update [BUNDLE|TOOL ...] [options]")
+		fmt.Fprintln(os.Stderr)
+		fmt.Fprintln(os.Stderr, "Delegates to update.sh passthrough options such as:")
+		fmt.Fprintln(os.Stderr, "  --dry-run, -n       Preview updates")
+		fmt.Fprintln(os.Stderr, "  --adopt             Record selected existing tools without updating")
+		fmt.Fprintln(os.Stderr, "  --allow-major       Allow package major-version changes")
+		fmt.Fprintln(os.Stderr, "  --include-services  Include service tools (requires --yes)")
+		fmt.Fprintln(os.Stderr, "  --yes               Confirm service-update restart and migration risks")
+		fmt.Fprintln(os.Stderr, "  --with-packages     Update recorded Python/Go/Node developer profiles")
+		fmt.Fprintln(os.Stderr, "Examples:")
+		fmt.Fprintln(os.Stderr, "  tool-shed update --dry-run")
+		fmt.Fprintln(os.Stderr, "  TOOL_SHED_NO_PROMPT=1 tool-shed update cloud")
+	case "uninstall":
+		fmt.Fprintln(os.Stderr, "Usage:")
+		fmt.Fprintln(os.Stderr, "  tool-shed uninstall [BUNDLE|TOOL ...] [options]")
+		fmt.Fprintln(os.Stderr)
+		fmt.Fprintln(os.Stderr, "Delegates to uninstall.sh passthrough options such as:")
+		fmt.Fprintln(os.Stderr, "  --dry-run, -n       Preview removals")
+		fmt.Fprintln(os.Stderr, "  --yes               Confirm non-interactive removals where required")
+		fmt.Fprintln(os.Stderr, "Examples:")
+		fmt.Fprintln(os.Stderr, "  tool-shed uninstall cloud --dry-run")
+		fmt.Fprintln(os.Stderr, "  TOOL_SHED_NO_PROMPT=1 tool-shed uninstall aws")
+	case "list":
+		fmt.Fprintln(os.Stderr, "Usage:")
+		fmt.Fprintln(os.Stderr, "  tool-shed list [BUNDLE|TOOL ...]")
+		fmt.Fprintln(os.Stderr)
+		fmt.Fprintln(os.Stderr, "Delegates to list.sh and supports target filtering by bundle or tool.")
+		fmt.Fprintln(os.Stderr, "Examples:")
+		fmt.Fprintln(os.Stderr, "  tool-shed list")
+		fmt.Fprintln(os.Stderr, "  tool-shed list cloud")
+	default:
+		return usageError(fmt.Sprintf("unknown command: %s", command))
+	}
+	return errHelpRequested
+}
+
+func isHelpToken(arg string) bool {
+	return arg == "--help" || arg == "-h" || arg == "help"
+}
+
+func isCommandHelpRequest(passthrough []string) bool {
+	if len(passthrough) == 0 {
+		return false
+	}
+	return isHelpToken(passthrough[0])
 }
 
 func run(args []string) error {
 	parsed, err := parseArgs(args)
 	if err != nil {
 		return err
+	}
+
+	if isCommandHelpRequest(parsed.passthrough) {
+		return commandUsageError(parsed.command)
 	}
 
 	cwd, err := os.Getwd()

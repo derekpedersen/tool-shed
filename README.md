@@ -30,11 +30,26 @@ Root scripts are self-contained entrypoints for day-to-day operations.
 | Preview uninstall | curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/uninstall.sh \| bash -s -- cloud --dry-run |
 | Preview updates | curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/update.sh \| bash -s -- --dry-run |
 | Apply updates | curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/update.sh \| bash -s -- |
+| CI-safe preview updates | TOOL_SHED_NO_PROMPT=1 curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/update.sh \| bash -s -- --dry-run cloud |
+| CI-safe preview uninstall | TOOL_SHED_NO_PROMPT=1 curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/uninstall.sh \| bash -s -- --dry-run cloud |
 | Go runtime example | curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/list.sh \| bash -s -- --runtime go --backend native cloud |
 
 > Review remote scripts before piping to Bash. Interactive uninstall prompts for installed targets; non-interactive uninstall requires explicit targets. Preview updates before applying changes. Go-runtime wrappers auto-refresh a stale cached binary once before using legacy compatibility fallback.
 
 Adopt existing installs before updates before applying changes.
+
+### CLI usage patterns
+
+Use the Go binary directly when you want explicit runtime and backend control:
+
+```bash
+./tool-shed list
+./tool-shed install full --dry-run
+./tool-shed --runtime go --backend native list cloud
+TOOL_SHED_NO_PROMPT=1 ./tool-shed uninstall cloud --dry-run
+```
+
+For automation and CI, prefer non-interactive execution by setting `TOOL_SHED_NO_PROMPT=1` and passing explicit targets.
 
 ### Go binary compatibility matrix
 
