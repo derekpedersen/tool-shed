@@ -70,6 +70,9 @@ type nativeOptions struct {
 	withPackages    bool
 	adopt           bool
 	list            bool
+	verbose         bool
+	colorMode       string
+	progressMode    string
 }
 
 func parseArgs(args []string) (parsedArgs, error) {
@@ -276,6 +279,11 @@ func runNativeBackend(repoRoot string, command string, args []string) error {
 	b := nativebackend.New(c)
 
 	opts := parseNativeOptions(args)
+	b.SetDisplayOptions(nativebackend.DisplayOptions{
+		Verbose:      opts.verbose,
+		ColorMode:    opts.colorMode,
+		ProgressMode: opts.progressMode,
+	})
 	stateDir := getStateDir()
 
 	switch command {
@@ -355,8 +363,9 @@ func runNativeBackend(repoRoot string, command string, args []string) error {
 }
 
 func parseNativeOptions(args []string) nativeOptions {
-	opts := nativeOptions{targets: make([]string, 0, len(args))}
-	for _, arg := range args {
+	opts := nativeOptions{targets: make([]string, 0, len(args)), colorMode: "auto", progressMode: "auto"}
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
 		switch arg {
 		case "--dry-run", "-n":
 			opts.dryRun = true
@@ -372,12 +381,38 @@ func parseNativeOptions(args []string) nativeOptions {
 			opts.adopt = true
 		case "--list":
 			opts.list = true
+		case "--verbose", "-v":
+			opts.verbose = true
+		case "--color":
+			if i+1 < len(args) {
+				i++
+				opts.colorMode = args[i]
+			}
+		case "--progress":
+			if i+1 < len(args) {
+				i++
+				opts.progressMode = args[i]
+			}
 		default:
+			if strings.HasPrefix(arg, "--color=") {
+				opts.colorMode = strings.TrimPrefix(arg, "--color=")
+				continue
+			}
+			if strings.HasPrefix(arg, "--progress=") {
+				opts.progressMode = strings.TrimPrefix(arg, "--progress=")
+				continue
+			}
 			if strings.HasPrefix(arg, "-") {
 				continue
 			}
 			opts.targets = append(opts.targets, arg)
 		}
+	}
+	if opts.colorMode != "always" && opts.colorMode != "never" && opts.colorMode != "auto" {
+		opts.colorMode = "auto"
+	}
+	if opts.progressMode != "on" && opts.progressMode != "off" && opts.progressMode != "auto" {
+		opts.progressMode = "auto"
 	}
 	return opts
 }

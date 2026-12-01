@@ -425,6 +425,9 @@ ALL_TOOLS=("${UPDATEABLE_TOOLS[@]}" git-config git-signing identity ssh-key)
 
 TOOL_SHED_VERBOSE="${TOOL_SHED_VERBOSE:-0}"
 TOOL_SHED_PROGRESS="${TOOL_SHED_PROGRESS:-auto}"
+TOOL_SHED_COLOR="${TOOL_SHED_COLOR:-auto}"
+TOOL_SHED_COLOR_ENABLED=false
+TOOL_SHED_PROGRESS_LINES=0
 TOOL_SHED_PROGRESS_ENABLED=false
 TOOL_SHED_PROGRESS_TEXT=false
 TOOL_SHED_PROGRESS_LABEL=""
@@ -434,6 +437,12 @@ TOOL_SHED_PROGRESS_TOOL=""
 TOOL_SHED_PROGRESS_TOOL_BASE=""
 TOOL_SHED_PROGRESS_TOOL_TOTAL=0
 TOOL_SHED_PROGRESS_TOOL_DONE=0
+
+TOOL_SHED_COLOR_RESET=""
+TOOL_SHED_COLOR_INFO=""
+TOOL_SHED_COLOR_SUCCESS=""
+TOOL_SHED_COLOR_WARN=""
+TOOL_SHED_COLOR_ERROR=""
 
 tool_shed_set_verbose() {
   local enabled="${1:-false}"
@@ -449,6 +458,90 @@ tool_shed_verbose_enabled() {
   [[ "${TOOL_SHED_VERBOSE:-0}" == "1" ]]
 }
 
+tool_shed_set_color_mode() {
+  local mode="${1:-auto}"
+  case "$mode" in
+    auto|always|never)
+      TOOL_SHED_COLOR="$mode"
+      ;;
+    *)
+      TOOL_SHED_COLOR="auto"
+      ;;
+  esac
+  export TOOL_SHED_COLOR
+}
+
+tool_shed_color_init() {
+  local mode="${TOOL_SHED_COLOR:-auto}"
+
+  TOOL_SHED_COLOR_ENABLED=false
+  case "$mode" in
+    always)
+      TOOL_SHED_COLOR_ENABLED=true
+      ;;
+    never)
+      TOOL_SHED_COLOR_ENABLED=false
+      ;;
+    auto)
+      if [[ -n "${NO_COLOR:-}" ]]; then
+        TOOL_SHED_COLOR_ENABLED=false
+      elif [[ -t 1 ]]; then
+        TOOL_SHED_COLOR_ENABLED=true
+      fi
+      ;;
+  esac
+
+  if [[ "$TOOL_SHED_COLOR_ENABLED" == true ]]; then
+    TOOL_SHED_COLOR_RESET=$'\033[0m'
+    TOOL_SHED_COLOR_INFO=$'\033[36m'
+    TOOL_SHED_COLOR_SUCCESS=$'\033[32m'
+    TOOL_SHED_COLOR_WARN=$'\033[33m'
+    TOOL_SHED_COLOR_ERROR=$'\033[31m'
+  else
+    TOOL_SHED_COLOR_RESET=""
+    TOOL_SHED_COLOR_INFO=""
+    TOOL_SHED_COLOR_SUCCESS=""
+    TOOL_SHED_COLOR_WARN=""
+    TOOL_SHED_COLOR_ERROR=""
+  fi
+}
+
+tool_shed_color_wrap() {
+  local color="$1"
+  shift
+  printf '%s%s%s' "$color" "$*" "$TOOL_SHED_COLOR_RESET"
+}
+
+tool_shed_print_status() {
+  local level="$1"
+  shift
+  local color="$TOOL_SHED_COLOR_INFO"
+  local tag="INFO"
+  local rerender=false
+
+  if [[ "$TOOL_SHED_PROGRESS_ENABLED" == true && "$TOOL_SHED_PROGRESS_LINES" -gt 0 ]]; then
+    tool_shed_progress_clear_render
+    rerender=true
+  fi
+
+  case "$level" in
+    success) color="$TOOL_SHED_COLOR_SUCCESS"; tag="OK" ;;
+    warn) color="$TOOL_SHED_COLOR_WARN"; tag="WARN" ;;
+    error) color="$TOOL_SHED_COLOR_ERROR"; tag="FAIL" ;;
+    info) color="$TOOL_SHED_COLOR_INFO"; tag="INFO" ;;
+  esac
+
+  if [[ "$TOOL_SHED_COLOR_ENABLED" == true ]]; then
+    printf '[%s%s%s] %s\n' "$color" "$tag" "$TOOL_SHED_COLOR_RESET" "$*"
+  else
+    printf '[%s] %s\n' "$tag" "$*"
+  fi
+
+  if [[ "$rerender" == true ]]; then
+    tool_shed_progress_render
+  fi
+}
+
 tool_shed_print_verbose() {
   tool_shed_verbose_enabled || return 0
   printf '%s\n' "$*"
@@ -457,8 +550,15 @@ tool_shed_print_verbose() {
 # Keep module output concise unless verbose mode is enabled.
 tool_shed_run_with_output_mode() {
   if tool_shed_verbose_enabled; then
+    if [[ "$TOOL_SHED_PROGRESS_ENABLED" == true ]]; then
+      tool_shed_progress_clear_render
+    fi
     "$@"
-    return $?
+    local status=$?
+    if [[ "$TOOL_SHED_PROGRESS_ENABLED" == true ]]; then
+      tool_shed_progress_render
+    fi
+    return "$status"
   fi
 
   local captured
@@ -470,6 +570,17 @@ tool_shed_run_with_output_mode() {
   fi
   rm -f "$captured"
   return "$status"
+}
+
+tool_shed_progress_clear_render() {
+  [[ "$TOOL_SHED_PROGRESS_ENABLED" == true ]] || return 0
+  (( TOOL_SHED_PROGRESS_LINES > 0 )) || return 0
+
+  local line
+  for ((line = 1; line <= TOOL_SHED_PROGRESS_LINES; line++)); do
+    printf '\033[1A\r\033[2K'
+  done
+  TOOL_SHED_PROGRESS_LINES=0
 }
 
 tool_shed_progress_bar() {
@@ -506,8 +617,15 @@ tool_shed_progress_render() {
   overall_line="Overall  $(tool_shed_progress_bar "$TOOL_SHED_PROGRESS_DONE" "$TOOL_SHED_PROGRESS_TOTAL") ${TOOL_SHED_PROGRESS_LABEL}"
   tool_line="Current  ${TOOL_SHED_PROGRESS_TOOL:-idle} $(tool_shed_progress_bar "$TOOL_SHED_PROGRESS_TOOL_DONE" "$TOOL_SHED_PROGRESS_TOOL_TOTAL")"
 
-  printf '%s\n' "$overall_line"
-  printf '%s\n' "$tool_line"
+  if [[ "$TOOL_SHED_PROGRESS_ENABLED" == true ]]; then
+    tool_shed_progress_clear_render
+    printf '%s\n' "$overall_line"
+    printf '%s\n' "$tool_line"
+    TOOL_SHED_PROGRESS_LINES=2
+  else
+    printf '%s\n' "$overall_line"
+    printf '%s\n' "$tool_line"
+  fi
 }
 
 tool_shed_progress_init() {
@@ -524,15 +642,18 @@ tool_shed_progress_init() {
 
   TOOL_SHED_PROGRESS_ENABLED=false
   TOOL_SHED_PROGRESS_TEXT=false
+  TOOL_SHED_PROGRESS_LINES=0
   if [[ "$mode" == on ]]; then
-    TOOL_SHED_PROGRESS_ENABLED=true
+    if [[ -t 1 ]]; then
+      TOOL_SHED_PROGRESS_ENABLED=true
+    else
+      TOOL_SHED_PROGRESS_TEXT=true
+    fi
   elif [[ "$mode" == off ]]; then
     TOOL_SHED_PROGRESS_ENABLED=false
     TOOL_SHED_PROGRESS_TEXT=false
   elif [[ -t 1 ]]; then
     TOOL_SHED_PROGRESS_ENABLED=true
-  else
-    TOOL_SHED_PROGRESS_TEXT=true
   fi
 
   tool_shed_progress_render
@@ -571,6 +692,10 @@ tool_shed_progress_finish() {
   TOOL_SHED_PROGRESS_TOOL_DONE=1
   TOOL_SHED_PROGRESS_DONE="$TOOL_SHED_PROGRESS_TOTAL"
   tool_shed_progress_render
+  if [[ "$TOOL_SHED_PROGRESS_ENABLED" == true ]]; then
+    printf '\n'
+    TOOL_SHED_PROGRESS_LINES=0
+  fi
 }
 
 get_tool_package_list() {
