@@ -67,14 +67,15 @@ collect_unmanaged_tools() {
 }
 
 prompt_mode=false
+dry_run=false
 args=()
 for arg in "$@"; do
   case "$arg" in
     --prompt) prompt_mode=true ;;
     --help|-h) usage; exit 0 ;;
-    --dry-run|-n) ;; 
-    --yes|-y) ;; 
-    -*) echo "Unsupported option: $arg" >&2; usage >&2; exit 2 ;;
+    --dry-run|-n) dry_run=true ;;
+    --yes|-y) ;;
+    -* ) echo "Unsupported option: $arg" >&2; usage >&2; exit 2 ;;
     *) args+=("$arg") ;;
   esac
 done
@@ -84,7 +85,7 @@ if [[ ${#args[@]} -gt 0 ]]; then
   for arg in "${args[@]}"; do
     if [[ "$arg" == "all" ]]; then
       while IFS= read -r tool; do
-        [[ -n "$tool" ]] || selected+=("$tool")
+        [[ -n "$tool" ]] && selected+=("$tool")
       done < <(collect_unmanaged_tools)
       continue
     fi
@@ -111,4 +112,8 @@ if [[ "$prompt_mode" == true ]]; then
   fi
 fi
 
-bash "$SCRIPT_DIR/update.sh" --adopt "${selected[@]}"
+update_args=(--adopt)
+if [[ "$dry_run" == true ]]; then
+  update_args=(--dry-run --adopt)
+fi
+bash "$SCRIPT_DIR/update.sh" "${update_args[@]}" "${selected[@]}"

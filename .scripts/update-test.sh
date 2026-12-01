@@ -68,7 +68,8 @@ install() { echo 'Unexpected binary installation' >> "$MOCK_LOG"; return 99; }
 export -f id jq curl dpkg-query apt-cache apt-mark apt-get install
 
 export TOOL_SHED_NO_PROMPT=1
-source .scripts/update-runtime.sh
+source .modules/catalog.sh
+source .modules/state.sh
 
 echo 'Testing read-only adoption and empty state'
 output="$(bash update.sh --runtime shell --dry-run)"
@@ -214,7 +215,8 @@ echo 'Testing install state hooks without executing real installers'
 export FAILED_INSTALL_RECORD="$temporary/failed-install-record"
 status=0
 bash -euo pipefail -c '
-  source .scripts/update-runtime.sh
+  source .modules/catalog.sh
+  source .modules/state.sh
   module_install_impl() { false; echo unexpected > "$FAILED_INSTALL_RECORD"; }
   tool_state_record() { echo unexpected > "$FAILED_INSTALL_RECORD"; }
   module_install jq

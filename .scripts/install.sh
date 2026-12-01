@@ -78,27 +78,7 @@ confirm() {
 }
 
 prompt_adopt_unmanaged_tools() {
-  local tool
-  local -a unmanaged=()
-
-  while IFS= read -r tool; do
-    [[ -n "$tool" ]] || continue
-    [[ "$tool" == "TOOL" ]] && continue
-    unmanaged+=("$tool")
-  done < <(bash "$REPO_ROOT/.scripts/list.sh" 2>/dev/null | awk '$3 == "unmanaged" {print $1}')
-
-  if (( ${#unmanaged[@]} == 0 )); then
-    return 0
-  fi
-
-  if [[ "$HAS_TTY" != true && "${TOOL_SHED_FORCE_PROMPT:-0}" != "1" ]]; then
-    return 0
-  fi
-
-  echo "Detected unmanaged installed tools: ${unmanaged[*]}." > /dev/tty
-  if confirm "Adopt them as managed now?" "n"; then
-    bash "$REPO_ROOT/.scripts/update.sh" --adopt "${unmanaged[@]}"
-  fi
+  bash "$REPO_ROOT/.scripts/adopt.sh" --prompt
 }
 
 pick_tools_target() {
@@ -208,9 +188,55 @@ if [[ "$HAS_TTY" == true ]]; then
   exec 3<>/dev/tty
 fi
 
+DRY_RUN=false
+VERBOSE=false
+COLOR_MODE="auto"
+PROGRESS_MODE="auto"
+
+parsed_args=()
+argv=("$@")
+index=0
+while (( index < ${#argv[@]} )); do
+  arg="${argv[$index]}"
+  case "$arg" in
+    --dry-run|-n) DRY_RUN=true ;;
+    --verbose|-v) VERBOSE=true ;;
+    --color)
+      index=$((index + 1))
+      (( index < ${#argv[@]} )) || { echo "Missing value for --color" >&2; exit 2; }
+      COLOR_MODE="${argv[$index]}"
+      ;;
+    --color=*) COLOR_MODE="${arg#--color=}" ;;
+    --progress)
+      index=$((index + 1))
+      (( index < ${#argv[@]} )) || { echo "Missing value for --progress" >&2; exit 2; }
+      PROGRESS_MODE="${argv[$index]}"
+      ;;
+    --progress=*) PROGRESS_MODE="${arg#--progress=}" ;;
+    --help|-h)
+      echo "Usage: bash .scripts/install.sh [BUNDLE|TOOL ...] [options]"
+      echo "  --dry-run, -n       Preview changes without installing"
+      echo "  --verbose, -v       Stream command output from current operation"
+      echo "  --color MODE        Color output: auto|always|never"
+      echo "  --progress MODE     Progress display: auto|on|off"
+      exit 0
+      ;;
+    *) parsed_args+=("$arg") ;;
+  esac
+  index=$((index + 1))
+done
+
+case "$COLOR_MODE" in auto|always|never) ;; *) echo "Invalid --color mode: $COLOR_MODE" >&2; exit 2 ;; esac
+case "$PROGRESS_MODE" in auto|on|off) ;; *) echo "Invalid --progress mode: $PROGRESS_MODE" >&2; exit 2 ;; esac
+
+if (( ${#parsed_args[@]} > 0 )); then
+  tools_target="${parsed_args[*]}"
+else
+  tools_target="full"
+fi
+
 run_bash=false
 run_tools=false
-tools_target="${1:-full}"
 
 if confirm "Run bash helper install?" "y"; then
   run_bash=true
@@ -237,6 +263,11 @@ if [[ "$run_tools" == true ]]; then
   source "$MODULES_DIR/common.sh"
   source "$MODULES_DIR/state.sh"
 
+  export TOOL_SHED_PROGRESS="$PROGRESS_MODE"
+  tool_shed_set_verbose "$VERBOSE"
+  tool_shed_set_color_mode "$COLOR_MODE"
+  tool_shed_color_init
+
   PYTHON_PACKAGE_PROFILE=full
   GO_PACKAGE_PROFILE=full
   NODE_PACKAGE_PROFILE=full
@@ -259,20 +290,29 @@ if [[ "$run_tools" == true ]]; then
   done < <(resolve_target_tools "${tool_args[@]}")
 
   failures=0
+  tool_shed_progress_init "install" "${#TARGET_LIST[@]}"
   for tool in "${TARGET_LIST[@]}"; do
+    tool_shed_progress_start_tool "$tool" 1
+    tool_shed_print_status info "==> $tool"
     module="$REPO_ROOT/$tool/install.sh"
     if [[ ! -f "$module" ]]; then
-      echo "Missing module installer: $module" >&2
+      tool_shed_print_status error "Missing module installer: $module"
       failures=$((failures + 1))
+      tool_shed_progress_finish_tool
       continue
     fi
-    if ! DRY_RUN=false PYTHON_PACKAGE_PROFILE="$PYTHON_PACKAGE_PROFILE" GO_PACKAGE_PROFILE="$GO_PACKAGE_PROFILE" NODE_PACKAGE_PROFILE="$NODE_PACKAGE_PROFILE" bash "$module"; then
-      echo "Module install failed: $tool" >&2
+    if ! tool_shed_run_with_output_mode env DRY_RUN="$DRY_RUN" TOOL_SHED_VERBOSE="${TOOL_SHED_VERBOSE:-0}" TOOL_SHED_PROGRESS="${TOOL_SHED_PROGRESS:-auto}" TOOL_SHED_COLOR="${TOOL_SHED_COLOR:-auto}" PYTHON_PACKAGE_PROFILE="$PYTHON_PACKAGE_PROFILE" GO_PACKAGE_PROFILE="$GO_PACKAGE_PROFILE" NODE_PACKAGE_PROFILE="$NODE_PACKAGE_PROFILE" bash "$module"; then
+      tool_shed_print_status error "Module install failed: $tool"
       failures=$((failures + 1))
+    else
+      tool_shed_print_status success "Completed: $tool"
     fi
+    tool_shed_progress_finish_tool
   done
 
-  [[ $failures -eq 0 ]] || { echo "Install finished with $failures failure(s)." >&2; exit 1; }
+  tool_shed_progress_finish
+
+  [[ $failures -eq 0 ]] || { tool_shed_print_status error "Install finished with $failures failure(s)."; exit 1; }
 fi
 
 prompt_adopt_unmanaged_tools

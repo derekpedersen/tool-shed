@@ -40,6 +40,30 @@ func captureStdout(t *testing.T, fn func() error) (string, error) {
 	return output.String(), runErr
 }
 
+func captureStderr(t *testing.T, fn func() error) (string, error) {
+	t.Helper()
+	ioCaptureMu.Lock()
+	defer ioCaptureMu.Unlock()
+
+	originalStderr := os.Stderr
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("create pipe: %v", err)
+	}
+	os.Stderr = w
+
+	runErr := fn()
+
+	_ = w.Close()
+	os.Stderr = originalStderr
+
+	var output bytes.Buffer
+	if _, err := output.ReadFrom(r); err != nil {
+		t.Fatalf("read captured output: %v", err)
+	}
+	return output.String(), runErr
+}
+
 func TestParseArgs(t *testing.T) {
 	t.Parallel()
 
@@ -50,6 +74,7 @@ func TestParseArgs(t *testing.T) {
 		wantCommand string
 		wantArgs    []string
 		wantErr     bool
+		wantHelp    bool
 	}{
 		{
 			name:        "install with passthrough",
@@ -84,9 +109,22 @@ func TestParseArgs(t *testing.T) {
 			wantErr:     false,
 		},
 		{
-			name:    "help alias",
-			args:    []string{"help"},
-			wantErr: true,
+			name:     "help alias",
+			args:     []string{"help"},
+			wantErr:  true,
+			wantHelp: true,
+		},
+		{
+			name:     "help flag",
+			args:     []string{"--help"},
+			wantErr:  true,
+			wantHelp: true,
+		},
+		{
+			name:     "short help flag",
+			args:     []string{"-h"},
+			wantErr:  true,
+			wantHelp: true,
 		},
 		{
 			name:    "missing command",
@@ -109,6 +147,12 @@ func TestParseArgs(t *testing.T) {
 			if tc.wantErr {
 				if err == nil {
 					t.Fatalf("expected error for args %v", tc.args)
+				}
+				if tc.wantHelp && !errors.Is(err, errHelpRequested) {
+					t.Fatalf("expected help error for args %v, got %v", tc.args, err)
+				}
+				if !tc.wantHelp && errors.Is(err, errHelpRequested) {
+					t.Fatalf("did not expect help error for args %v", tc.args)
 				}
 				return
 			}
@@ -182,6 +226,129 @@ func TestParseArgsBackendFlag(t *testing.T) {
 	}
 	if got.backend != "native" {
 		t.Fatalf("backend mismatch: got %q want native", got.backend)
+	}
+}
+
+func TestUsageErrorHelp(t *testing.T) {
+	t.Parallel()
+
+	err := usageError("")
+	if !errors.Is(err, errHelpRequested) {
+		t.Fatalf("expected help error, got %v", err)
+	}
+}
+
+func TestUsageErrorIncludesExamples(t *testing.T) {
+	t.Parallel()
+
+	ioCaptureMu.Lock()
+	defer ioCaptureMu.Unlock()
+
+	originalStderr := os.Stderr
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("create pipe: %v", err)
+	}
+	os.Stderr = w
+
+	usageErr := usageError("unknown command: status")
+
+	_ = w.Close()
+	os.Stderr = originalStderr
+
+	var output bytes.Buffer
+	if _, err := output.ReadFrom(r); err != nil {
+		t.Fatalf("read captured output: %v", err)
+	}
+
+	if usageErr == nil {
+		t.Fatal("expected usage error")
+	}
+	text := output.String()
+	checks := []string{
+		"Usage:",
+		"Commands:",
+		"Examples:",
+		"TOOL_SHED_NO_PROMPT=1 tool-shed uninstall cloud --dry-run",
+		"Environment:",
+	}
+	for _, expected := range checks {
+		if !strings.Contains(text, expected) {
+			t.Fatalf("expected usage output to contain %q, got: %q", expected, text)
+		}
+	}
+}
+
+func TestIsCommandHelpRequest(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name        string
+		passthrough []string
+		want        bool
+	}{
+		{name: "empty", passthrough: nil, want: false},
+		{name: "help first token", passthrough: []string{"--help"}, want: true},
+		{name: "short help first token", passthrough: []string{"-h"}, want: true},
+		{name: "help keyword first token", passthrough: []string{"help"}, want: true},
+		{name: "help not first token", passthrough: []string{"cloud", "--help"}, want: false},
+	}
+
+	for _, tc := range tests {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			got := isCommandHelpRequest(tc.passthrough)
+			if got != tc.want {
+				t.Fatalf("isCommandHelpRequest(%v) = %v, want %v", tc.passthrough, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestCommandUsageErrorPerCommand(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		command  string
+		expected string
+	}{
+		{name: "install usage", command: "install", expected: "tool-shed install [BUNDLE|TOOL ...] [options]"},
+		{name: "update usage", command: "update", expected: "tool-shed update [BUNDLE|TOOL ...] [options]"},
+		{name: "uninstall usage", command: "uninstall", expected: "tool-shed uninstall [BUNDLE|TOOL ...] [options]"},
+		{name: "list usage", command: "list", expected: "tool-shed list [BUNDLE|TOOL ...]"},
+	}
+
+	for _, tc := range tests {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			output, err := captureStderr(t, func() error {
+				return commandUsageError(tc.command)
+			})
+			if !errors.Is(err, errHelpRequested) {
+				t.Fatalf("expected help error for %s, got %v", tc.command, err)
+			}
+			if !strings.Contains(output, tc.expected) {
+				t.Fatalf("expected output to contain %q, got %q", tc.expected, output)
+			}
+		})
+	}
+}
+
+func TestRunCommandHelpPassthrough(t *testing.T) {
+	t.Parallel()
+
+	output, err := captureStderr(t, func() error {
+		return run([]string{"install", "--help"})
+	})
+	if !errors.Is(err, errHelpRequested) {
+		t.Fatalf("expected help error, got %v", err)
+	}
+	if !strings.Contains(output, "tool-shed install [BUNDLE|TOOL ...] [options]") {
+		t.Fatalf("expected install help output, got %q", output)
 	}
 }
 
