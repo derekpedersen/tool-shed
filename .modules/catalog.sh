@@ -126,6 +126,11 @@ tool_package_specs() {
     mac:tflint) emit_tool_package brew-formula tflint ;;
     mac:k9s) emit_tool_package brew-formula k9s ;;
     mac:trivy) emit_tool_package brew-formula trivy ;;
+    mac:nvm) emit_tool_package brew-formula nvm ;;
+    mac:node) emit_tool_package brew-formula node ;;
+    mac:cpp) emit_tool_package brew-formula llvm ;;
+    mac:rust) emit_tool_package brew-formula rust ;;
+    mac:docker) emit_tool_package brew-cask docker-desktop ;;
     mac:gpg) emit_tool_package brew-formula gnupg ;;
     mac:jq) emit_tool_package brew-formula jq ;;
     mac:yq) emit_tool_package brew-formula yq ;;
@@ -133,7 +138,7 @@ tool_package_specs() {
     mac:kubectl) emit_tool_package brew-formula kubectl ;;
     mac:golang) emit_tool_package brew-formula go ;;
     mac:java) emit_tool_package brew-cask temurin@25 ;;
-    mac:scala) emit_tool_package direct scala-cli ;;
+    mac:scala) emit_tool_package brew-formula scala-cli ;;
     mac:r) emit_tool_package brew-formula r ;;
     mac:dotnetcore) emit_tool_package brew-cask dotnet-sdk ;;
     mac:vscode) emit_tool_package brew-cask visual-studio-code ;;

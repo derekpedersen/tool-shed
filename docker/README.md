@@ -17,6 +17,7 @@ Docker packages applications and dependencies into portable containers so they r
 - update.sh: update Docker tools using the standalone module updater
 - install.ps1: PowerShell wrapper for Docker installation on Windows
 - uninstall.ps1: Windows PowerShell wrapper for Docker uninstallation
+- update.ps1: Windows PowerShell wrapper for Docker updates
 
 ## Usage
 
@@ -40,4 +41,9 @@ Standalone update:
 ```bash
 bash docker/update.sh
 ```
+
+## Notes
+
+- On macOS, if `/Applications/Docker.app` already exists, install treats Docker as already installed.
+- Homebrew cask remains the preferred manager on macOS when the app is not already present.
 

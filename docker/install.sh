@@ -53,7 +53,8 @@ else
         else HOMEBREW_NO_AUTO_UPDATE=1 brew install "$package" && found=true; break; fi
         ;;
       mac:brew-cask)
-        if brew list --cask --versions "$package" >/dev/null 2>&1; then found=true; echo "docker is already installed."; break
+        if [[ -d "/Applications/Docker.app" ]]; then found=true; echo "docker is already installed."; break
+        elif brew list --cask --versions "$package" >/dev/null 2>&1; then found=true; echo "docker is already installed."; break
         else HOMEBREW_NO_AUTO_UPDATE=1 brew install --cask "$package" && found=true; break; fi
         ;;
       linux:apt)

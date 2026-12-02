@@ -57,11 +57,11 @@ else
         else HOMEBREW_NO_AUTO_UPDATE=1 brew install --cask "$package" && found=true; break; fi
         ;;
       linux:apt)
-        if dpkg -s "$package" >/dev/null 2>&1 || command -v rust >/dev/null 2>&1; then found=true; echo "rust is already installed."; break
+        if dpkg -s "$package" >/dev/null 2>&1 || command -v rustc >/dev/null 2>&1; then found=true; echo "rust is already installed."; break
         else if [[ "$(id -u)" == 0 ]]; then apt-get install -y "$package"; else sudo apt-get install -y "$package"; fi && found=true; break; fi
         ;;
       windows:winget|windows:winget-store)
-        if winget list --exact --id "$package" >/dev/null 2>&1 || command -v rust >/dev/null 2>&1; then found=true; echo "rust is already installed."; break
+        if winget list --exact --id "$package" >/dev/null 2>&1 || command -v rustc >/dev/null 2>&1; then found=true; echo "rust is already installed."; break
         else winget install --exact --id "$package" --silent --disable-interactivity --accept-source-agreements --accept-package-agreements && found=true; break; fi
         ;;
     esac

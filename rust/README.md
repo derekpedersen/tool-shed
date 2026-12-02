@@ -8,7 +8,8 @@ Module for the Rust stable toolchain, installed and managed through the official
 - `uninstall.sh`: preserve user-managed Rust state and report that it remains installed.
 - `install.ps1`: Windows PowerShell install entrypoint.
 - `uninstall.ps1`: Windows PowerShell uninstall entrypoint.
-- `update.sh`: update Rust using the standalone module updater
+- `update.sh`: update Rust using the standalone module updater.
+- `update.ps1`: Windows PowerShell update entrypoint.
 
 ## Usage
 
@@ -35,3 +36,5 @@ A fresh installation selects the stable toolchain. Existing rustup installations
 Uninstall intentionally does not run `rustup self uninstall` or remove `~/.rustup` or `~/.cargo`. Those directories may contain toolchains, configuration, and binaries managed outside this repository.
 
 On Windows, the Rust module is ordered after the `cpp` module in bundles so the MSVC linker and SDK are present for Rust's default MSVC target.
+
+For Linux and Windows package-manager detection, the installer checks `rustc` presence so existing toolchains are recognized even when a package-manager record is missing.

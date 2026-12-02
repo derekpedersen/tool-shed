@@ -8,7 +8,8 @@ Module for native C and C++ compiler toolchains. It does not install CMake or Ni
 - `uninstall.sh`: uninstall the package where safely supported.
 - `install.ps1`: Windows PowerShell install entrypoint.
 - `uninstall.ps1`: Windows PowerShell uninstall entrypoint.
-- `update.sh`: update C/C++ tools using the standalone module updater
+- `update.sh`: update C/C++ tools using the standalone module updater.
+- `update.ps1`: Windows PowerShell update entrypoint.
 
 ## Usage
 
@@ -41,3 +42,5 @@ pwsh ./cpp/uninstall.ps1
 - Windows: Visual Studio 2022 Build Tools with the C++ workload and Windows 11 SDK. This downloads a substantial toolchain.
 
 Uninstall removes the Debian package or Visual Studio Build Tools package when present. Apple Command Line Tools are left installed because they are system-managed and may be shared with other software.
+
+On macOS, if `cc` is already available in `PATH`, install treats the toolchain as already installed and does not force a Homebrew install.

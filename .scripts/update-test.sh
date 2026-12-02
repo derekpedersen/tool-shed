@@ -99,6 +99,12 @@ output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/install-prompt-s
 [[ "$output" == *'Detected unmanaged installed tools'* ]]
 [[ "$output" == *'Adopted: jq'* ]]
 
+echo 'Testing non-interactive install prompt suppression'
+output="$(TOOL_SHED_NO_PROMPT=1 TOOL_SHED_STATE_DIR="$temporary/no-prompt-install-state" TOOL_SHED_LOG_DIR="$temporary/no-prompt-install-logs" bash .scripts/install.sh full --dry-run 2>&1)"
+[[ "$output" != *'Mode [1]:'* ]]
+[[ "$output" != *'Select the modules to enable'* ]]
+[[ "$output" == *'Summary:'* ]]
+
 echo 'Testing successful adoption and state metadata'
 bash update.sh --runtime shell --adopt jq curl
 tool_state_read jq

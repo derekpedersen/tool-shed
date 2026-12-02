@@ -11,8 +11,12 @@ curl is a command-line tool for transferring data from or to a server using URLs
 
 ## Files
 
+- install.sh: install curl directly for the curl module
+- uninstall.sh: uninstall curl directly for the curl module
 - update.sh: update curl using the standalone module updater
-- uninstall.ps1: Windows PowerShell wrapper for curl uninstallation
+- install.ps1: PowerShell wrapper for curl installation on Windows
+- uninstall.ps1: PowerShell wrapper for curl uninstallation on Windows
+- update.ps1: PowerShell wrapper for curl updates on Windows
 
 ## Usage
 
@@ -36,4 +40,8 @@ PowerShell (Windows):
 pwsh ./curl/install.ps1
 pwsh ./curl/uninstall.ps1
 ```
+
+## Notes
+
+- On macOS, if `curl` is already available in `PATH`, install treats curl as already installed and does not force a Homebrew reinstall.
 
