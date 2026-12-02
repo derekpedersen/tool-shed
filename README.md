@@ -38,6 +38,28 @@ Root scripts are self-contained entrypoints for day-to-day operations.
 
 Adopt existing installs before updates before applying changes.
 
+### Install outcomes and macOS notes
+
+The shell installer now classifies module outcomes in three buckets and prints a final summary:
+
+- successful: module installer completed normally.
+- skipped: module returned exit code `3` for unsupported or unavailable install paths.
+- failed: module returned a non-zero error other than `3`.
+
+Bundle installs only exit non-zero when there are true failures. Skipped modules are reported in the summary and do not fail the whole run.
+
+On macOS, install behavior includes additional compatibility handling:
+
+- Existing app detection:
+	- `vscode` is treated as installed when `/Applications/Visual Studio Code.app` already exists.
+	- `docker` is treated as installed when `/Applications/Docker.app` already exists.
+- Existing toolchain detection:
+	- `cpp` is treated as installed when `cc` is already available.
+	- `curl` is treated as installed when `curl` is already available.
+	- `rust` install checks `rustc` presence for existing installs.
+- Homebrew fallback:
+	- `terraform` and `tflint` attempt Homebrew first, then fall back to verified direct binary install when Homebrew install fails.
+
 ### CLI usage patterns
 
 Use the Go binary directly when you want explicit runtime and backend control:

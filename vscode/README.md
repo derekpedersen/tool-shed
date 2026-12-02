@@ -11,8 +11,12 @@ Visual Studio Code is a lightweight but powerful code editor used for developmen
 
 ## Files
 
+- install.sh: install Visual Studio Code directly for the vscode module
+- uninstall.sh: uninstall Visual Studio Code directly for the vscode module
 - update.sh: update Visual Studio Code using the standalone module updater
-- uninstall.ps1: Windows PowerShell wrapper for Visual Studio Code uninstallation
+- install.ps1: PowerShell wrapper for Visual Studio Code installation on Windows
+- uninstall.ps1: PowerShell wrapper for Visual Studio Code uninstallation on Windows
+- update.ps1: PowerShell wrapper for Visual Studio Code updates on Windows
 
 ## Aliases
 
@@ -34,4 +38,9 @@ PowerShell (Windows):
 pwsh ./vscode/install.ps1
 pwsh ./vscode/uninstall.ps1
 ```
+
+## Notes
+
+- On macOS, if `/Applications/Visual Studio Code.app` already exists, install treats vscode as already installed.
+- Homebrew cask remains the preferred manager on macOS when the app is not already present.
 

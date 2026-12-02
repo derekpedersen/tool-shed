@@ -8,7 +8,8 @@ Module for the Scala 3 toolchain using Scala CLI. Scala CLI provides a REPL and 
 - `uninstall.sh`: uninstall Scala CLI without deleting its caches.
 - `install.ps1`: Windows PowerShell install entrypoint.
 - `uninstall.ps1`: Windows PowerShell uninstall entrypoint.
-- `update.sh`: update Scala CLI using the standalone module updater
+- `update.sh`: update Scala CLI using the standalone module updater.
+- `update.ps1`: Windows PowerShell update entrypoint.
 
 ## Usage
 
@@ -37,7 +38,8 @@ pwsh ./scala/uninstall.ps1
 
 ## Platforms
 
-- Debian-based Linux and macOS: official Scala CLI home installer.
+- macOS: Homebrew formula `scala-cli`.
 - Windows: `VirtusLab.ScalaCLI` through winget.
+- Linux: no package-manager mapping is currently defined in the shared catalog, so standalone install is skipped.
 
 The `full` and `ai` bundles install Java before Scala CLI. Scala CLI may download compiler and JVM artifacts on first use; those caches are preserved when the tool is uninstalled.

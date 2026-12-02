@@ -45,6 +45,10 @@ done
 if [[ "$DRY_RUN" == true ]]; then
   echo "DRY RUN: would install curl"
 else
+  if [[ "$MODULE_PLATFORM" == mac ]] && command -v curl >/dev/null 2>&1; then
+    found=true
+    echo "curl is already installed."
+  else
   found=false
   while IFS=$'\t' read -r manager package source; do
     case "$MODULE_PLATFORM:$manager" in
@@ -66,6 +70,7 @@ else
         ;;
     esac
   done < <(tool_package_specs curl)
+  fi
   [[ "$found" == true ]] || { echo "No package-manager install mapping for curl on $MODULE_PLATFORM." >&2; exit 3; }
 fi
 

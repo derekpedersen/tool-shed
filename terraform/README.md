@@ -14,8 +14,9 @@ Terraform is an infrastructure-as-code tool for provisioning and managing cloud 
 - install.sh: install Terraform directly for the Terraform module
 - uninstall.sh: uninstall Terraform directly for the Terraform module
 - update.sh: update Terraform using the standalone module updater
-- install.ps1: install Terraform through the Windows root entrypoint
-- uninstall.ps1: uninstall Terraform through the Windows root entrypoint
+- install.ps1: PowerShell wrapper for Terraform installation on Windows
+- uninstall.ps1: PowerShell wrapper for Terraform uninstallation on Windows
+- update.ps1: PowerShell wrapper for Terraform updates on Windows
 
 ## Usage
 
@@ -33,3 +34,9 @@ On Windows PowerShell:
 .\terraform\install.ps1
 .\terraform\uninstall.ps1
 ```
+
+## Notes
+
+- On macOS, install attempts Homebrew first.
+- If Homebrew install fails, install falls back to a direct Terraform binary install with SHA256 verification.
+- Direct fallback requires `curl`, `jq`, and `unzip`, and may require non-interactive `sudo` to write `/usr/local/bin/terraform`.

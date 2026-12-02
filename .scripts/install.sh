@@ -290,6 +290,7 @@ if [[ "$run_tools" == true ]]; then
   done < <(resolve_target_tools "${tool_args[@]}")
 
   failures=0
+  skipped=0
   tool_shed_progress_init "install" "${#TARGET_LIST[@]}"
   for tool in "${TARGET_LIST[@]}"; do
     tool_shed_progress_start_tool "$tool" 1
@@ -301,17 +302,27 @@ if [[ "$run_tools" == true ]]; then
       tool_shed_progress_finish_tool
       continue
     fi
-    if ! tool_shed_run_with_output_mode env DRY_RUN="$DRY_RUN" TOOL_SHED_VERBOSE="${TOOL_SHED_VERBOSE:-0}" TOOL_SHED_PROGRESS="${TOOL_SHED_PROGRESS:-auto}" TOOL_SHED_COLOR="${TOOL_SHED_COLOR:-auto}" PYTHON_PACKAGE_PROFILE="$PYTHON_PACKAGE_PROFILE" GO_PACKAGE_PROFILE="$GO_PACKAGE_PROFILE" NODE_PACKAGE_PROFILE="$NODE_PACKAGE_PROFILE" bash "$module"; then
-      tool_shed_print_status error "Module install failed: $tool"
-      failures=$((failures + 1))
-    else
-      tool_shed_print_status success "Completed: $tool"
-    fi
+    status=0
+    tool_shed_run_with_output_mode env DRY_RUN="$DRY_RUN" TOOL_SHED_VERBOSE="${TOOL_SHED_VERBOSE:-0}" TOOL_SHED_PROGRESS="${TOOL_SHED_PROGRESS:-auto}" TOOL_SHED_COLOR="${TOOL_SHED_COLOR:-auto}" PYTHON_PACKAGE_PROFILE="$PYTHON_PACKAGE_PROFILE" GO_PACKAGE_PROFILE="$GO_PACKAGE_PROFILE" NODE_PACKAGE_PROFILE="$NODE_PACKAGE_PROFILE" bash "$module" || status=$?
+    case "$status" in
+      0)
+        tool_shed_print_status success "Completed: $tool"
+        ;;
+      3)
+        tool_shed_print_status warn "Module install skipped: $tool"
+        skipped=$((skipped + 1))
+        ;;
+      *)
+        tool_shed_print_status error "Module install failed: $tool"
+        failures=$((failures + 1))
+        ;;
+    esac
     tool_shed_progress_finish_tool
   done
 
   tool_shed_progress_finish
 
+  tool_shed_print_status info "Summary: $(( ${#TARGET_LIST[@]} - failures - skipped )) successful, $skipped skipped, $failures failed."
   [[ $failures -eq 0 ]] || { tool_shed_print_status error "Install finished with $failures failure(s)."; exit 1; }
 fi
 

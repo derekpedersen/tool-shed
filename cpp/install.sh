@@ -45,6 +45,10 @@ done
 if [[ "$DRY_RUN" == true ]]; then
   echo "DRY RUN: would install cpp"
 else
+  if [[ "$MODULE_PLATFORM" == mac ]] && command -v cc >/dev/null 2>&1; then
+    echo "cpp is already installed."
+    found=true
+  else
   found=false
   while IFS=$'\t' read -r manager package source; do
     case "$MODULE_PLATFORM:$manager" in
@@ -66,6 +70,7 @@ else
         ;;
     esac
   done < <(tool_package_specs cpp)
+  fi
   [[ "$found" == true ]] || { echo "No package-manager install mapping for cpp on $MODULE_PLATFORM." >&2; exit 3; }
 fi
 

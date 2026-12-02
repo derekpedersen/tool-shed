@@ -11,9 +11,12 @@ TFLint is a Terraform linter for catching configuration issues earlier in the wo
 
 ## Files
 
+- install.sh: install TFLint directly for the tflint module
+- uninstall.sh: uninstall TFLint directly for the tflint module
 - update.sh: update TFLint using the standalone module updater
-- install.ps1: install TFLint through the Windows root entrypoint
-- uninstall.ps1: uninstall TFLint through the Windows root entrypoint
+- install.ps1: PowerShell wrapper for TFLint installation on Windows
+- uninstall.ps1: PowerShell wrapper for TFLint uninstallation on Windows
+- update.ps1: PowerShell wrapper for TFLint updates on Windows
 
 ## Usage
 
@@ -31,3 +34,9 @@ On Windows PowerShell:
 .\tflint\install.ps1
 .\tflint\uninstall.ps1
 ```
+
+## Notes
+
+- On macOS, install attempts Homebrew first.
+- If Homebrew install fails, install falls back to a direct TFLint binary install with SHA256 verification.
+- Direct fallback requires `curl`, `jq`, and `unzip`, and may require non-interactive `sudo` to write `/usr/local/bin/tflint`.
