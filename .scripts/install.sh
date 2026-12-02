@@ -85,6 +85,11 @@ pick_tools_target() {
   local target="${1:-full}"
   local mode=""
 
+  if [[ "${TOOL_SHED_NO_PROMPT:-0}" == "1" ]]; then
+    printf '%s\n' "$target"
+    return
+  fi
+
   if [[ "$HAS_TTY" != true ]]; then
     printf '%s\n' "$target"
     return

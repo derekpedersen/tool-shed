@@ -169,7 +169,7 @@ if ((${#deduped_selection[@]} > 0)); then
   done
 fi
 
-if [[ -t 0 ]]; then
+if [[ -t 0 && "${TOOL_SHED_NO_PROMPT:-0}" != "1" ]]; then
   available_missing=()
   for file in ${helper_modules[@]+"${helper_modules[@]}"}; do
     already_selected=0
