@@ -56,6 +56,32 @@ func TestResolveBundleFull(t *testing.T) {
 	}
 }
 
+func TestSoftwareDeveloperIncludesGPG(t *testing.T) {
+	t.Parallel()
+
+	repoRoot, err := filepath.Abs(filepath.Join("..", "..", ".."))
+	if err != nil {
+		t.Fatalf("resolve repo root: %v", err)
+	}
+	m := loadManifestForTest(t)
+	for _, targets := range [][]string{{"software-developer"}, {"software-developer", "gpg"}} {
+		for name, resolved := range map[string][]string{
+			"go":    Resolve(m, targets),
+			"shell": resolveWithShell(t, repoRoot, targets),
+		} {
+			count := 0
+			for _, tool := range resolved {
+				if tool == "gpg" {
+					count++
+				}
+			}
+			if count != 1 {
+				t.Errorf("%s resolver returned gpg %d times for %v: %v", name, count, targets, resolved)
+			}
+		}
+	}
+}
+
 func TestResolveAliasesAndDedup(t *testing.T) {
 	t.Parallel()
 
