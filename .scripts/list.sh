@@ -15,6 +15,13 @@ SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" 2>/dev/null && pwd || pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." 2>/dev/null && pwd || pwd)"
 MODULES_DIR="$REPO_ROOT/.modules"
 
+if [[ ! -f "$MODULES_DIR/catalog.sh" || ! -f "$MODULES_DIR/state.sh" ]]; then
+  source "$SCRIPT_DIR/common.sh"
+  tool_shed_require_not_bootstrapped
+  tool_shed_bootstrap_script "list.sh" "$@"
+  exit $?
+fi
+
 source "$MODULES_DIR/catalog.sh"
 source "$MODULES_DIR/state.sh"
 

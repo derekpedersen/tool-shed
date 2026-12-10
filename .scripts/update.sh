@@ -16,6 +16,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 MODULES_DIR="$REPO_ROOT/.modules"
 
+if [[ ! -f "$MODULES_DIR/catalog.sh" || ! -f "$MODULES_DIR/state.sh" ]]; then
+  source "$SCRIPT_DIR/common.sh"
+  tool_shed_require_not_bootstrapped
+  tool_shed_bootstrap_script "update.sh" "$@"
+  exit $?
+fi
+
 source "$MODULES_DIR/catalog.sh"
 source "$MODULES_DIR/state.sh"
 

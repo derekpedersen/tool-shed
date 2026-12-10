@@ -24,7 +24,7 @@ tool_shed_bootstrap_script() {
   local extracted_dir rc tmpdir
 
   tmpdir="$(mktemp -d)" || return 1
-  trap '[[ -n "${tmpdir:-}" ]] && rm -rf "$tmpdir"' EXIT
+  trap "$(printf 'rm -rf -- %q' "$tmpdir")" EXIT
 
   echo "Downloading tool-shed script from github.com/$repo ($ref)..." >&2
   curl -fsSL "https://codeload.github.com/$repo/tar.gz/refs/heads/$ref" -o "$tmpdir/tool-shed.tar.gz"

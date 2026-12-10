@@ -31,6 +31,12 @@ id() { if [[ "${1:-}" == -u ]]; then echo 0; else command id "$@"; fi; }
 jq() { echo jq-1.6.0; }
 curl() {
   if [[ -n "${MOCK_BOOTSTRAP_ARCHIVE:-}" ]]; then
+    case "${2:-}" in
+      */.scripts/common.sh) cp "$MOCK_REPO_ROOT/.scripts/common.sh" "${!#}"; return ;;
+      */.scripts/list.sh) cp "$MOCK_REPO_ROOT/.scripts/list.sh" "${!#}"; return ;;
+      */.scripts/update.sh) cp "$MOCK_REPO_ROOT/.scripts/update.sh" "${!#}"; return ;;
+      */.scripts/uninstall.sh) cp "$MOCK_REPO_ROOT/.scripts/uninstall.sh" "${!#}"; return ;;
+    esac
     case "${MOCK_BOOTSTRAP_MODE:-success}" in
       success) cp "$MOCK_BOOTSTRAP_ARCHIVE" "${!#}" ;;
       fail) return 22 ;;
@@ -70,6 +76,18 @@ export -f id jq curl dpkg-query apt-cache apt-mark apt-get install
 export TOOL_SHED_NO_PROMPT=1
 source .modules/catalog.sh
 source .modules/state.sh
+
+echo 'Testing piped list and adoption bootstrap'
+export MOCK_REPO_ROOT="$PWD"
+mkdir -p "$temporary/remote-fixture/tool-shed" "$temporary/remote-outside" "$temporary/remote-tmp"
+cp -R .scripts .modules .config "$temporary/remote-fixture/tool-shed/"
+tar -czf "$temporary/remote-fixture.tar.gz" -C "$temporary/remote-fixture" tool-shed
+output="$(cd "$temporary/remote-outside" && TMPDIR="$temporary/remote-tmp" MOCK_BOOTSTRAP_ARCHIVE="$temporary/remote-fixture.tar.gz" bash -s -- --runtime shell jq < "$MOCK_REPO_ROOT/list.sh" 2>&1)"
+[[ "$output" == *'jq '* && "$output" == *'unmanaged'* ]]
+output="$(cd "$temporary/remote-outside" && TMPDIR="$temporary/remote-tmp" MOCK_BOOTSTRAP_ARCHIVE="$temporary/remote-fixture.tar.gz" bash -s -- --runtime shell --adopt all --dry-run < "$MOCK_REPO_ROOT/update.sh" 2>&1)"
+[[ "$output" == *'DRY RUN: would adopt jq'* && "$output" == *'Summary:'* ]]
+[[ ! -e "$TOOL_SHED_STATE_DIR" && ! -e "$TOOL_SHED_LOG_DIR" ]]
+[[ -z "$(find "$temporary/remote-tmp" -mindepth 1 -print -quit)" ]]
 
 echo 'Testing read-only adoption and empty state'
 output="$(bash update.sh --runtime shell --dry-run)"
