@@ -2,23 +2,6 @@
 
 Tool Shed is an opinionated, cross-platform bootstrap for shell helpers, developer tooling, and local service stacks on macOS, Debian-based Linux, and Windows.
 
-The repo has five implementation areas: shell helpers, shared shell support, runtime selectors, standalone tool modules, and local services.
-
-| Domain | Location | Responsibility |
-| --- | --- | --- |
-| Runtime selectors | Root `install.sh`, `list.sh`, `update.sh`, `uninstall.sh` | Choose Shell or Go and dispatch safely. |
-| Shell operations | [.scripts](.scripts) | Canonical Bash install, uninstall, update, adoption, list, and bootstrap behavior. |
-| Shared support | [.modules](.modules) | Catalog, bundle, state, platform detection, package-profile, and common primitives. |
-| Tool packages | Repo-root `<tool>/` directories | Standalone install, uninstall, update, helper, Windows wrapper, and module documentation. |
-| PowerShell entrypoints | Root `install.ps1`, `list.ps1`, `update.ps1`, `uninstall.ps1` | Windows routing to canonical Bash scripts through Bash. Standalone modules expose matching `install.ps1`, `update.ps1`, and `uninstall.ps1` wrappers where applicable. |
-| Shell helpers | [.bash](.bash) | Bash helper discovery and shell-profile integration. |
-| Local services | [.services](.services) | Docker Compose infrastructure independent of tool installation state. |
-| Go runtime | [.cmd](.cmd) | Go CLI source and internal packages. |
-| Published artifacts | [.bin](.bin) | Committed prebuilt binaries and checksums. |
-| Catalog exports | [.config](.config) | Generated bundle and catalog JSON. |
-
-`AGENTS.md` is the canonical repository ownership contract for agents and maintainers.
-
 ## Quick start
 
 Root scripts are self-contained entrypoints for day-to-day operations.
@@ -29,36 +12,12 @@ Root scripts are self-contained entrypoints for day-to-day operations.
 | List | curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/list.sh \| bash -s -- |
 | Preview uninstall | curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/uninstall.sh \| bash -s -- cloud --dry-run |
 | Preview updates | curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/update.sh \| bash -s -- --dry-run |
-| Apply updates | curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/update.sh \| bash -s -- |
-| CI-safe preview updates | TOOL_SHED_NO_PROMPT=1 curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/update.sh \| bash -s -- --dry-run cloud |
-| CI-safe preview uninstall | TOOL_SHED_NO_PROMPT=1 curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/uninstall.sh \| bash -s -- --dry-run cloud |
-| Go runtime example | curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/list.sh \| bash -s -- --runtime go --backend native cloud |
 
-> Review remote scripts before piping to Bash. Interactive uninstall prompts for installed targets; non-interactive uninstall requires explicit targets. Preview updates before applying changes. Go-runtime wrappers auto-refresh a stale cached binary once before using legacy compatibility fallback.
+Updates only affect managed tools. Use `--adopt TOOL` or `--adopt BUNDLE` to register existing installations without updating them.
 
-Adopt existing installs before updates before applying changes.
+Install summaries distinguish successful, skipped, and failed modules. Skipped modules do not cause a bundle install to fail.
 
-### Install outcomes and macOS notes
-
-The shell installer now classifies module outcomes in three buckets and prints a final summary:
-
-- successful: module installer completed normally.
-- skipped: module returned exit code `3` for unsupported or unavailable install paths.
-- failed: module returned a non-zero error other than `3`.
-
-Bundle installs only exit non-zero when there are true failures. Skipped modules are reported in the summary and do not fail the whole run.
-
-On macOS, install behavior includes additional compatibility handling:
-
-- Existing app detection:
-	- `vscode` is treated as installed when `/Applications/Visual Studio Code.app` already exists.
-	- `docker` is treated as installed when `/Applications/Docker.app` already exists.
-- Existing toolchain detection:
-	- `cpp` is treated as installed when `cc` is already available.
-	- `curl` is treated as installed when `curl` is already available.
-	- `rust` install checks `rustc` presence for existing installs.
-- Homebrew fallback:
-	- `terraform` and `tflint` attempt Homebrew first, then fall back to verified direct binary install when Homebrew install fails.
+Browse the [catalog](#catalog) for tool guides, or explore the [Bash helpers](.bash/README.md) and [local services](.services/README.md). Repository conventions are in [AGENTS.md](AGENTS.md).
 
 ### CLI usage patterns
 
@@ -109,33 +68,6 @@ chmod +x ./tool-shed
 ```
 
 Release verification uses SHA256 checksums in `.bin/tool-shed/SHA256SUMS`.
-
-### Maintainer release rule
-
-When changing Go runtime behavior in `.cmd/tool-shed` (or other Go CLI code), regenerate and commit prebuilt artifacts before merging so curl/bootstrap users pick up the same behavior:
-
-```bash
-make go-release-artifacts
-git add .bin/tool-shed
-git commit -m "release: refresh tool-shed binaries"
-```
-
-This updates all OS/arch binaries and rewrites `.bin/tool-shed/SHA256SUMS`.
-
-## What is in the shed
-
-| Domain | Location | Purpose |
-| --- | --- | --- |
-| Helper loft | [.bash](.bash) | Bash helper discovery and shell-profile integration. |
-| Shell operations | [.scripts](.scripts) | Canonical Bash install, uninstall, update, adoption, list, and bootstrap behavior. |
-| Shared support | [.modules](.modules) | Catalog, bundle, state, platform detection, and package-profile support. |
-| Tool packages | Repo-root `<tool>/` directories | Standalone module install, uninstall, update, helper, and documentation implementations. |
-| Go runtime | [.cmd](.cmd) | Go CLI source and internal packages. |
-| Published artifacts | [.bin](.bin) | Committed prebuilt binaries and checksums. |
-| Catalog exports | [.config](.config) | Generated bundle and catalog JSON. |
-| Service yard | [.services](.services) | Local Docker Compose services independent of tool installation state. |
-
-Repo-root packages are modular. Each tool directory owns install/update/uninstall flow, while the shared runtime keeps behavior consistent across platforms.
 
 ## Bundles
 
@@ -207,16 +139,6 @@ Repo-root packages are modular. Each tool directory owns install/update/uninstal
 | [wget](wget) | Non-interactive download utility. |
 | [yq](yq) | YAML query and transform processor. |
 
-### Standalone module wrappers
-
-Tool module directories also own their install, uninstall, and update entrypoints. They run from a checkout or can bootstrap the required `.modules/*` runtime files when piped to Bash:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/git/install.sh | bash -s -- --dry-run
-curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/git/uninstall.sh | bash -s -- --dry-run
-curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/git/update.sh | bash -s -- --dry-run
-```
-
-Piped module wrappers download a temporary repository archive and rerun the matching standalone module. No real install or update actions are performed with `--dry-run`.
+See each package's README for its standalone install, update, and uninstall entrypoints.
 
 
