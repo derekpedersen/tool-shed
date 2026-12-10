@@ -34,5 +34,6 @@
   "az",
   "doctl",
   "jq",
-  "yq"
+  "yq",
+  "gpg"
 ]

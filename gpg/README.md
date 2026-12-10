@@ -1,6 +1,6 @@
 # GPG
 
-GPG is a cryptography tool for signing, encrypting, and managing keys used to verify identity and protect data. Official site: https://gnupg.org/
+GnuPG (GPG) implements the OpenPGP standard for signing, encrypting, and managing keys used to verify identity and protect data. It is included in the `software-developer` bundle. Official site: https://gnupg.org/
 
 ## What it is used for
 

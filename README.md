@@ -145,7 +145,7 @@ Repo-root packages are modular. Each tool directory owns install/update/uninstal
 | `cloud` | Cloud-related tooling and helpers |
 | `services` | Local services and infrastructure support |
 | `ai` | AI-focused core dev tooling and package profiles |
-| `software-developer` | Software engineering toolchain with cloud/devops CLIs |
+| `software-developer` | Software engineering toolchain with GnuPG (OpenPGP) and cloud/devops CLIs |
 | `data-science` | Analytics-oriented tooling and runtimes (no services by default) |
 
 ## Catalog
@@ -173,7 +173,7 @@ Repo-root packages are modular. Each tool directory owns install/update/uninstal
 | [git-config](git-config) | Git identity configuration. |
 | [git-signing](git-signing) | Git commit/tag signing configuration. |
 | [golang](golang) | Go toolchain and package workflow support. |
-| [gpg](gpg) | GPG encryption and signing tooling. |
+| [gpg](gpg) | GnuPG OpenPGP encryption and signing tooling. |
 | [helm](helm) | Kubernetes chart/package manager. |
 | [httpie](httpie) | Human-friendly HTTP client. |
 | [identity](identity) | Combined Git/GPG/SSH identity setup. |

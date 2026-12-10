@@ -132,6 +132,10 @@
         "golang"
       ]
     },
+    "gpg": {
+      "displayName": "GnuPG",
+      "description": "OpenPGP encryption and signing tooling"
+    },
     "helm": {
       "displayName": "Helm",
       "description": "Kubernetes package manager"
@@ -797,6 +801,9 @@
         },
         "yq": {
           "key": 35
+        },
+        "gpg": {
+          "key": 36
         }
       },
       "friendlyName": "Software Developer",
