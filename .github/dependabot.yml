@@ -4,6 +4,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      all-updates:
+        patterns:
+          - "*"
     labels:
       - "dependencies"
       - "github-actions"
@@ -15,6 +19,10 @@ updates:
     directory: "/.services"
     schedule:
       interval: "weekly"
+    groups:
+      all-updates:
+        patterns:
+          - "*"
     labels:
       - "dependencies"
       - "docker"
