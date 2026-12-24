@@ -14,6 +14,7 @@ Root scripts are self-contained entrypoints for day-to-day operations.
 | Preview updates | curl -fsSL https://raw.githubusercontent.com/derekpedersen/tool-shed/main/update.sh \| bash -s -- --dry-run |
 
 Updates only affect managed tools. Use `--adopt TOOL` or `--adopt BUNDLE` to register existing installations without updating them.
+Interactive adoption prompts default to yes; non-interactive runs do not automatically adopt tools. Dry runs preview adoption without recording it.
 
 Install summaries distinguish successful, skipped, and failed modules. Skipped modules do not cause a bundle install to fail.
 

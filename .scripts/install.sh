@@ -31,7 +31,7 @@ if [[ ! -f "$REPO_ROOT/.bash/install.sh" || ! -f "$REPO_ROOT/.modules/common.sh"
 fi
 
 HAS_TTY=false
-if [[ -r /dev/tty && -w /dev/tty ]]; then
+if [[ "${TOOL_SHED_FORCE_PROMPT:-0}" != "1" && -r /dev/tty && -w /dev/tty ]]; then
   HAS_TTY=true
 fi
 
@@ -78,7 +78,9 @@ confirm() {
 }
 
 prompt_adopt_unmanaged_tools() {
-  bash "$REPO_ROOT/.scripts/adopt.sh" --prompt
+  local -a adopt_args=(--prompt)
+  if [[ "$DRY_RUN" == true ]]; then adopt_args+=(--dry-run); fi
+  bash "$REPO_ROOT/.scripts/adopt.sh" "${adopt_args[@]}"
 }
 
 pick_tools_target() {

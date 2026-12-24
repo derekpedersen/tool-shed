@@ -100,22 +100,37 @@ if bash update.sh --runtime shell --adopt >/dev/null 2>&1; then exit 1; fi
 if bash update.sh --runtime shell ../escape --dry-run >/dev/null 2>&1; then exit 1; fi
 
 echo 'Testing unmanaged adoption prompt'
-output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/unmanaged-prompt-state" TOOL_SHED_LOG_DIR="$temporary/unmanaged-prompt-logs" MOCK_INSTALLED='jq' TOOL_SHED_FORCE_PROMPT=1 bash update.sh --runtime shell <<< 'y' 2>&1)"
+output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/unmanaged-prompt-state" TOOL_SHED_LOG_DIR="$temporary/unmanaged-prompt-logs" MOCK_INSTALLED='jq' TOOL_SHED_FORCE_PROMPT=1 bash update.sh --runtime shell <<< '' 2>&1)"
 [[ "$output" == *'Detected unmanaged installed tools'* ]]
 [[ "$output" == *'Adopted: jq'* ]]
+[[ -f "$temporary/unmanaged-prompt-state/tools/jq" ]]
+
+echo 'Testing declined and non-interactive adoption'
+output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/declined-state" TOOL_SHED_LOG_DIR="$temporary/declined-logs" MOCK_INSTALLED='jq' TOOL_SHED_FORCE_PROMPT=1 bash update.sh --runtime shell <<< 'n' 2>&1)"
+[[ "$output" == *'Leaving unmanaged tools alone.'* ]]
+[[ ! -e "$temporary/declined-state" && ! -e "$temporary/declined-logs" ]]
+output="$(TOOL_SHED_NO_PROMPT=1 TOOL_SHED_STATE_DIR="$temporary/noninteractive-state" TOOL_SHED_LOG_DIR="$temporary/noninteractive-logs" MOCK_INSTALLED='jq' TOOL_SHED_FORCE_PROMPT=1 bash update.sh --runtime shell <<< '' 2>&1)"
+[[ "$output" == *'Leaving unmanaged tools alone.'* ]]
+[[ ! -e "$temporary/noninteractive-state" && ! -e "$temporary/noninteractive-logs" ]]
+
+echo 'Testing dry-run adoption prompt'
+output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/update-preview-state" TOOL_SHED_LOG_DIR="$temporary/update-preview-logs" MOCK_INSTALLED='jq' TOOL_SHED_FORCE_PROMPT=1 bash update.sh --runtime shell --dry-run <<< '' 2>&1)"
+[[ "$output" == *'DRY RUN: would adopt jq'* ]]
+[[ ! -e "$temporary/update-preview-state" && ! -e "$temporary/update-preview-logs" ]]
 
 echo 'Testing explicit target update without adoption prompt'
 mkdir -p "$temporary/update-prompt-state/tools"
 printf 'apt\tjq\t-\tnone\t/usr/bin/jq\t1.6.0\n' > "$temporary/update-prompt-state/tools/jq"
-output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/update-prompt-state" TOOL_SHED_LOG_DIR="$temporary/update-prompt-logs" MOCK_INSTALLED='jq curl' TOOL_SHED_FORCE_PROMPT=1 bash update.sh --runtime shell jq <<< 'y' 2>&1)"
+output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/update-prompt-state" TOOL_SHED_LOG_DIR="$temporary/update-prompt-logs" MOCK_LOG="$temporary/update-prompt-commands" MOCK_INSTALLED='jq curl' TOOL_SHED_FORCE_PROMPT=1 bash update.sh --runtime shell jq <<< 'y' 2>&1)"
 [[ "$output" == *'==> jq'* ]]
 [[ "$output" == *'1 successful'* ]]
 [[ "$output" != *'Detected unmanaged installed tools'* ]]
 
 echo 'Testing install-path adoption prompt'
-output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/install-prompt-state" TOOL_SHED_LOG_DIR="$temporary/install-prompt-logs" MOCK_INSTALLED='jq' TOOL_SHED_FORCE_PROMPT=1 bash .scripts/install.sh jq --dry-run <<< 'y' 2>&1)"
+output="$(TOOL_SHED_NO_PROMPT=0 TOOL_SHED_STATE_DIR="$temporary/install-prompt-state" TOOL_SHED_LOG_DIR="$temporary/install-prompt-logs" MOCK_INSTALLED='jq' TOOL_SHED_FORCE_PROMPT=1 bash .scripts/install.sh jq --dry-run <<< $'n\ny\n' 2>&1)"
 [[ "$output" == *'Detected unmanaged installed tools'* ]]
-[[ "$output" == *'Adopted: jq'* ]]
+[[ "$output" == *'DRY RUN: would adopt jq'* ]]
+[[ ! -e "$temporary/install-prompt-state" && ! -e "$temporary/install-prompt-logs" ]]
 
 echo 'Testing non-interactive install prompt suppression'
 output="$(TOOL_SHED_NO_PROMPT=1 TOOL_SHED_STATE_DIR="$temporary/no-prompt-install-state" TOOL_SHED_LOG_DIR="$temporary/no-prompt-install-logs" bash .scripts/install.sh full --dry-run 2>&1)"
