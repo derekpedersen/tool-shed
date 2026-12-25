@@ -106,7 +106,9 @@ tool_shed_set_color_mode "$color_mode"
 tool_shed_color_init
 
 prompt_adopt_unmanaged_tools() {
-  bash "$SCRIPT_DIR/adopt.sh" --prompt
+  local -a adopt_args=(--prompt)
+  if [[ "$DRY_RUN" == true ]]; then adopt_args+=(--dry-run); fi
+  bash "$SCRIPT_DIR/adopt.sh" "${adopt_args[@]}"
 }
 
 if [[ "$adopt" == true && ${#targets[@]} -eq 0 ]]; then

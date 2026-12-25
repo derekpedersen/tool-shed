@@ -10,7 +10,7 @@ set -euo pipefail
 #   managed state without duplicating prompt logic across scripts.
 #
 # Notes:
-#   Prompt mode defaults to a safe no. Non-interactive runs skip prompts
+#   Prompt mode defaults to yes. Non-interactive runs skip prompts
 #   unless TOOL_SHED_FORCE_PROMPT=1 is set.
 # ============================================================
 
@@ -24,6 +24,11 @@ usage() {
   echo "  TOOL ...   Explicit tool names to adopt; otherwise adopts all unmanaged tools"
 }
 
+HAS_TTY=false
+if [[ "${TOOL_SHED_FORCE_PROMPT:-0}" != "1" && -r /dev/tty && -w /dev/tty ]]; then
+  HAS_TTY=true
+fi
+
 prompt_yes_no() {
   local prompt="${1:-Continue?}"
   local default="${2:-n}"
@@ -33,16 +38,32 @@ prompt_yes_no() {
     return 1
   fi
 
-  if [[ ! -t 0 && "${TOOL_SHED_FORCE_PROMPT:-0}" != "1" ]]; then
+  if [[ "$HAS_TTY" != true && "${TOOL_SHED_FORCE_PROMPT:-0}" != "1" ]]; then
     return 1
   fi
 
+  if [[ "$HAS_TTY" == true ]]; then
+    exec 3<>/dev/tty
+  fi
+
   if [[ "$default" == "y" ]]; then
-    read -r -p "$prompt [Y/n]: " answer
+    if [[ "$HAS_TTY" == true ]]; then
+      read -r -u 3 -p "$prompt [Y/n]: " answer
+    else
+      read -r -p "$prompt [Y/n]: " answer
+    fi
     answer="${answer:-Y}"
   else
-    read -r -p "$prompt [y/N]: " answer
+    if [[ "$HAS_TTY" == true ]]; then
+      read -r -u 3 -p "$prompt [y/N]: " answer
+    else
+      read -r -p "$prompt [y/N]: " answer
+    fi
     answer="${answer:-N}"
+  fi
+
+  if [[ "$HAS_TTY" == true ]]; then
+    exec 3>&-
   fi
 
   case "$answer" in
@@ -106,7 +127,7 @@ fi
 
 if [[ "$prompt_mode" == true ]]; then
   echo "Detected unmanaged installed tools: ${selected[*]}."
-  if ! prompt_yes_no "Adopt them as managed now?" "n"; then
+  if ! prompt_yes_no "Adopt them as managed now?" "y"; then
     echo "Leaving unmanaged tools alone."
     exit 0
   fi
